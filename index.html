@@ -116,6 +116,29 @@
             padding: 15px;
             margin-bottom: 15px;
         }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 850px) {
+            body {
+                height: auto;
+                overflow-y: auto;
+            }
+            #main-wrapper {
+                flex-direction: column;
+                overflow: visible;
+            }
+            #chart-container {
+                min-height: 400px; 
+                flex: none;
+            }
+            #info-panel {
+                max-width: 100%;
+                border-left: none;
+                border-top: 2px solid #eaeaea;
+                overflow-y: visible;
+                box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+            }
+        }
     </style>
 </head>
 <body>
@@ -139,7 +162,7 @@
 
     <div id="footer">
         <p>Data adapted from <i>Masala Lab: The Science of Indian Cooking</i> by Krish Ashok</p>
-	<p>Made with the help of <i>Gemini 3.1</i></p>
+        <p>Made with the help of <i>Gemini</i></p>
     </div>
 
     <script>
@@ -217,11 +240,14 @@
         const arc = d3.arc().innerRadius(innerRadius).outerRadius(outerRadius);
         const ribbon = d3.ribbon().radius(innerRadius);
 
+        // Updated for mobile responsiveness using viewBox
         const svg = d3.select("#chart-container")
             .append("svg")
             .attr("id", "chart-svg")
-            .attr("width", width)
-            .attr("height", height)
+            .attr("viewBox", `0 0 ${width} ${height}`)
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("max-width", "100%")
+            .style("height", "auto")
             .append("g")
             .attr("transform", `translate(${width / 2},${height / 2})`);
 
