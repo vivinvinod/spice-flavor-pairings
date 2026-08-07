@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spice Flavor Pairing Chord Diagram</title>
+    <title>Spice Flavor Pairing</title>
     <!-- Load D3.js -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
@@ -29,6 +29,7 @@
             justify-content: center;
             align-items: center;
             position: relative;
+            padding: 10px;
         }
         /* Background area to detect reset clicks */
         #chart-background {
@@ -38,6 +39,9 @@
         }
         #chart-svg {
             z-index: 1; 
+            width: 100%;
+            height: auto;
+            max-height: 100%; /* Prevents vertical overflow on desktop */
         }
         #info-panel {
             flex: 1;
@@ -89,7 +93,7 @@
             color: #2c3e50;
         }
         path.chord {
-            stroke: #dcdcdc; /* Changed from black to light gray */
+            stroke: #dcdcdc; 
             stroke-width: 0.5px;
         }
         text {
@@ -128,7 +132,8 @@
                 overflow: visible;
             }
             #chart-container {
-                min-height: 400px; 
+                width: 100%;
+                aspect-ratio: 1 / 1; /* Keeps the SVG container perfectly square on phones */
                 flex: none;
             }
             #info-panel {
@@ -162,7 +167,7 @@
 
     <div id="footer">
         <p>Data adapted from <i>Masala Lab: The Science of Indian Cooking</i> by Krish Ashok</p>
-        <p>Made with the help of <i>Gemini</i></p>
+        <p>Made with the help of <i>Gemini 3.1</i></p>
     </div>
 
     <script>
@@ -198,7 +203,6 @@
         let activeSelection = []; 
         let hoveredName = null;
 
-        // Helper function to get all linked spices (bidirectional)
         function getLinked(sName) {
             const sp = spiceData.find(s => s.name === sName);
             if (!sp) return [];
@@ -207,12 +211,10 @@
             return Array.from(linked).filter(n => names.includes(n));
         }
 
-        // Extract molecules for color scale
         let allMolecules = new Set();
         spiceData.forEach(spice => spice.molecules.forEach(mol => allMolecules.add(mol)));
         const moleculeColors = d3.scaleOrdinal(d3.schemeTableau10).domain(Array.from(allMolecules));
 
-        // Build connection matrix
         spiceData.forEach((spice, i) => {
             spice.pairs.forEach(pairName => {
                 const j = names.indexOf(pairName);
@@ -223,12 +225,13 @@
             });
         });
 
-        const width = 750;
-        const height = 750;
-        const innerRadius = Math.min(width, height) * 0.5 - 130;
+        // 1. INCREASED SVG DIMENSIONS AND PADDING
+        const width = 1000;
+        const height = 1000;
+        // Pulled the innerRadius further in (200px padding) to prevent text clipping
+        const innerRadius = Math.min(width, height) * 0.5 - 200; 
         const outerRadius = innerRadius + 15;
 
-        // Viridis colormap for Spices
         const viridisColors = names.map((_, i) => d3.interpolateViridis(i / (names.length - 1)));
         const spiceColors = d3.scaleOrdinal(viridisColors).domain(names);
 
@@ -240,20 +243,16 @@
         const arc = d3.arc().innerRadius(innerRadius).outerRadius(outerRadius);
         const ribbon = d3.ribbon().radius(innerRadius);
 
-        // Updated for mobile responsiveness using viewBox
         const svg = d3.select("#chart-container")
             .append("svg")
             .attr("id", "chart-svg")
             .attr("viewBox", `0 0 ${width} ${height}`)
             .attr("preserveAspectRatio", "xMidYMid meet")
-            .style("max-width", "100%")
-            .style("height", "auto")
             .append("g")
             .attr("transform", `translate(${width / 2},${height / 2})`);
 
         const chords = chord(matrix);
 
-        // Reset state on background click
         d3.select("#chart-background").on("click", () => {
             activeSelection = [];
             updateView();
@@ -338,7 +337,6 @@
         }
 
         function updateView() {
-            // Find common pairs if 2 spices are selected
             let commonPairs = [];
             if (activeSelection.length === 2) {
                 const linked1 = getLinked(activeSelection[0]);
@@ -353,9 +351,7 @@
                 if (activeSelection.length === 2) {
                     const s1 = activeSelection[0];
                     const s2 = activeSelection[1];
-                    // Highlight the main connection between s1 and s2
                     if ((sName === s1 && tName === s2) || (sName === s2 && tName === s1)) return 0.85;
-                    // Also show connections from s1/s2 to their common pairs
                     if (commonPairs.includes(sName) && (tName === s1 || tName === s2)) return 0.4;
                     if (commonPairs.includes(tName) && (sName === s1 || sName === s2)) return 0.4;
                     
@@ -384,7 +380,6 @@
                 const n = names[d.index];
                 
                 if (activeSelection.length === 2) {
-                    // Keep s1, s2, and common pairings opaque
                     return (activeSelection.includes(n) || commonPairs.includes(n)) ? 1 : 0.15;
                 } else if (activeSelection.length === 1) {
                     const sel = activeSelection[0];
@@ -483,7 +478,6 @@
                 });
                 html += `</div>`;
 
-                // Add the Common Pairings Section
                 if (commonPairs.length > 0) {
                     html += `<hr style="border: 0; border-top: 1px solid #eaeaea; margin: 25px 0 15px 0;">`;
                     html += `<h4>Spices that pair with both:</h4><div>`;
@@ -495,7 +489,6 @@
                                         <span class="paired-spice-name">${cpName}</span>`;
                             
                             cpData.molecules.forEach(mol => {
-                                // Highlight if it shares a molecule with EITHER of the two main selections
                                 const isShared = s1.molecules.includes(mol) || s2.molecules.includes(mol);
                                 const borderStyle = isShared ? "border: 2px solid #2c3e50;" : "border: 2px solid transparent;";
                                 html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
