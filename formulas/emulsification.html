@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emulsification | The Kitchen Lab</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+    
+    <!-- MathJax Configuration -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; 
+            --heading-color: #ffffff; --text-muted: #8b949e; 
+            --accent-primary: #ff7b72; --accent-secondary: #58a6ff; 
+            --border-color: #30363d; --table-header: rgba(88, 166, 255, 0.1);
+            --row-alt: rgba(255, 255, 255, 0.02);
+        }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; 
+            --heading-color: #1f2328; --text-muted: #57606a; 
+            --accent-primary: #cf222e; --accent-secondary: #0969da; 
+            --border-color: #d0d7de; --table-header: rgba(9, 105, 218, 0.05);
+            --row-alt: rgba(0, 0, 0, 0.02);
+        }
+        :root {
+            --font-main: 'Segoe UI', system-ui, sans-serif;
+            --font-mono: 'SFMono-Regular', Consolas, monospace;
+        }
+
+        body {
+            font-family: var(--font-main); background: var(--bg-color); color: var(--text-main);
+            margin: 0; display: flex; flex-direction: column; min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header Layout */
+        header {
+            border-bottom: 1px solid var(--border-color); background: var(--panel-bg);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .header-left, .header-right { display: flex; align-items: center; gap: 20px; }
+        
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
+        .logo span { color: var(--accent-primary); }
+        .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+        .nav-link:hover { color: var(--accent-secondary); }
+        
+        /* Theme Toggle Button */
+        .theme-switch { 
+            background: none; border: 1px solid var(--border-color); border-radius: 6px; 
+            cursor: pointer; padding: 5px 10px; color: var(--text-main); font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        .theme-switch:hover { background: var(--border-color); }
+        [data-theme="dark"] .icon-moon { display: none; } 
+        [data-theme="light"] .icon-sun { display: none; }
+
+        main { padding: 40px; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; box-sizing: border-box; }
+        
+        .equation-box {
+            background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 25px; margin-bottom: 30px; text-align: center;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .equation { font-family: var(--font-mono); font-size: 1.5rem; color: var(--accent-secondary); font-weight: bold; }
+        
+        /* Static Phase Timeline */
+        .timeline-container { display: flex; gap: 15px; margin-bottom: 40px; }
+        .timeline-stage {
+            flex: 1; background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .color-bar { height: 12px; width: 100%; }
+        .stage-1-color { background-color: #58a6ff; } /* Water/Oil separated */
+        .stage-2-color { background-color: #e3b341; } /* Mixing phase */
+        .stage-3-color { background-color: #e6e4d5; } /* Stable emulsion */
+        
+        .stage-content { padding: 20px; }
+        .stage-title { font-family: var(--font-mono); font-weight: bold; color: var(--heading-color); margin: 0 0 5px 0; font-size: 1.1rem; }
+        .stage-temp { font-size: 0.85rem; color: var(--accent-primary); font-family: var(--font-mono); margin-bottom: 10px; font-weight: bold;}
+        .stage-desc { font-size: 0.9rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+        /* Data Table Styles */
+        .table-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: background 0.3s, border-color 0.3s;
+        }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        
+        th {
+            background-color: var(--table-header);
+            color: var(--accent-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--border-color);
+            letter-spacing: 0.5px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            vertical-align: top;
+            transition: border-color 0.3s;
+        }
+
+        tbody tr:nth-child(even) { background-color: var(--row-alt); }
+        tbody tr:last-child td { border-bottom: none; }
+        
+        .compound-name { font-weight: bold; color: var(--heading-color); font-family: var(--font-mono); }
+        .compound-formula { color: var(--accent-primary); font-size: 1.1rem; }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; }
+            .timeline-container { flex-direction: column; }
+            th, td { padding: 10px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="../index.html" class="logo"><span>⚗️</span> The_Kitchen_Lab</a>
+            <a href="../mechanics.html" class="nav-link">[ ← Back to Mechanics ]</a>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+        </div>
+    </header>
+
+    <main>
+        <div style="margin-bottom: 30px;">
+            <h1 style="color: var(--heading-color); font-family: var(--font-mono); margin: 0 0 10px 0;">[Emulsification]</h1>
+            <p style="color: var(--text-muted); margin: 0;">The forced suspension of two normally immiscible liquids (like oil and water) using surfactants and mechanical shear.</p>
+        </div>
+
+        <div class="equation-box">
+            <p style="margin-top:0; color:var(--text-muted); font-size: 0.9rem; text-transform:uppercase;">The Base Mechanics</p>
+            <div class="equation">Polar Liquid + Non-Polar Liquid + Surfactant + Mechanical Shear</div>
+            <p style="margin-bottom:0; font-size: 0.95rem; color: var(--text-main); margin-top: 15px;">Oil (non-polar) and water (polar) naturally repel. Mechanical shear breaks the oil into microscopic droplets. Surfactants (amphiphilic molecules with one water-loving end and one oil-loving end) coat these droplets, preventing them from fusing back together.</p>
+        </div>
+
+        <h3 style="color: var(--heading-color); font-family: var(--font-mono); margin-bottom: 15px;">Physics of Dispersion</h3>
+        <div class="timeline-container">
+            <!-- Stage 1 -->
+            <div class="timeline-stage">
+                <div class="color-bar stage-1-color"></div>
+                <div class="stage-content">
+                    <p class="stage-title">1. Immiscible State</p>
+                    <p class="stage-temp">Separation</p>
+                    <p class="stage-desc">Water and oil sit in distinct layers due to differing densities and polarity. The surface tension between the two phases is extremely high.</p>
+                </div>
+            </div>
+            <!-- Stage 2 -->
+            <div class="timeline-stage">
+                <div class="color-bar stage-2-color"></div>
+                <div class="stage-content">
+                    <p class="stage-title">2. Mechanical Shear</p>
+                    <p class="stage-temp">Disruption</p>
+                    <p class="stage-desc">Vigorous whisking or blending forces the dispersed phase (usually oil) to shatter into millions of microscopic droplets scattered throughout the continuous phase.</p>
+                </div>
+            </div>
+            <!-- Stage 3 -->
+            <div class="timeline-stage">
+                <div class="color-bar stage-3-color"></div>
+                <div class="stage-content">
+                    <p class="stage-title">3. Surfactant Binding</p>
+                    <p class="stage-temp">Stabilization</p>
+                    <p class="stage-desc">Emulsifiers quickly coat the newly formed droplets. The charged outer layer of the emulsifiers causes the droplets to repel one another, locking the mixture into a creamy gel.</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="color: var(--heading-color); font-family: var(--font-mono); margin-bottom: 15px;">Common Emulsifying Agents</h3>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        <th>Chemical Class</th>
+                        <th>Mechanism</th>
+                        <th>Culinary Source</th>
+                        <th>Typical Application</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="compound-name">Lecithin</td>
+                        <td class="compound-formula">Phospholipid</td>
+                        <td>Contains a hydrophobic lipid tail and a hydrophilic phosphate head. Highly efficient at coating fat droplets in water-continuous mixtures.</td>
+                        <td>Egg yolks, soybeans, sunflower seeds.</td>
+                        <td>Mayonnaise, Hollandaise, ice cream.</td>
+                    </tr>
+                    <tr>
+                        <td class="compound-name">Casein</td>
+                        <td class="compound-formula">Milk Protein</td>
+                        <td>Micellar proteins that unfold when heated or agitated, exposing hydrophobic regions that bind to fat, while hydrophilic regions remain in the water phase.</td>
+                        <td>Butter, heavy cream, milk.</td>
+                        <td>Pan sauces (beurre monté), gravies, ganache.</td>
+                    </tr>
+                    <tr>
+                        <td class="compound-name">Mucilage</td>
+                        <td class="compound-formula">Polysaccharide</td>
+                        <td>Complex carbohydrates that swell in water, dramatically increasing viscosity. This physically impedes oil droplets from moving and coalescing.</td>
+                        <td>Mustard seed hulls, chia seeds, flax.</td>
+                        <td>Vinaigrettes, mustard-based marinades.</td>
+                    </tr>
+                    <tr>
+                        <td class="compound-name">Saponins</td>
+                        <td class="compound-formula">Glycoside</td>
+                        <td>Plant-derived surfactants that foam heavily when agitated in water, capable of stabilizing both air (foams) and oil (emulsions).</td>
+                        <td>Garlic, aquafaba (chickpea liquid), soy.</td>
+                        <td>Toum (garlic sauce), vegan mayonnaise.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // Theme Toggle Logic
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+    </script>
+</body>
+</html>
