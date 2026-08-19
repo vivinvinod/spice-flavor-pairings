@@ -3,505 +3,314 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spice Flavor Pairing</title>
-    <!-- Load D3.js -->
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <title>The Kitchen Lab | Culinary Science & Mechanics</title>
+    <!-- Prevent FOUC (Flash of Unstyled Content) by setting theme immediately -->
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #fcfcfc;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            height: 95vh;
-            box-sizing: border-box;
-        }
-        #main-wrapper {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-        #chart-container {
-            flex: 2;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            padding: 10px;
-        }
-        /* Background area to detect reset clicks */
-        #chart-background {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 0;
-        }
-        #chart-svg {
-            z-index: 1; 
-            width: 100%;
-            height: auto;
-            max-height: 100%; /* Prevents vertical overflow on desktop */
-        }
-        #info-panel {
-            flex: 1;
-            padding: 20px;
-            background-color: #fff;
-            border-left: 2px solid #eaeaea;
-            box-shadow: -2px 0 5px rgba(0,0,0,0.05);
-            max-width: 400px;
-            overflow-y: auto;
-            z-index: 2;
-        }
-        h1, h2, h3, h4 {
-            color: #2c3e50;
-            margin-top: 0;
-        }
-        h2 { margin-bottom: 10px; color: #d35400;}
-        p.instructions {
-            color: #7f8c8d;
-            font-size: 0.9em;
-            line-height: 1.4;
-        }
-        .molecule-tag {
-            display: inline-block;
-            color: white;
-            padding: 5px 9px;
-            margin: 3px 2px;
-            border-radius: 4px;
-            font-size: 0.85em;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-            box-sizing: border-box;
-            font-weight: 500;
-        }
-        .paired-spice-item {
-            margin-bottom: 15px;
-            padding: 10px;
-            background-color: #f8f9fa;
-            border-radius: 6px;
-            border: 1px solid #e9ecef;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .paired-spice-item:hover {
-            background-color: #e2e6ea;
-        }
-        .paired-spice-name {
-            font-weight: bold;
-            margin-bottom: 5px;
-            display: block;
-            color: #2c3e50;
-        }
-        path.chord {
-            stroke: #dcdcdc; 
-            stroke-width: 0.5px;
-        }
-        text {
-            font-size: 14px; 
-            font-weight: 600; 
-            cursor: pointer;
-            user-select: none;
-        }
-        .group-path {
-            cursor: pointer;
-        }
-        #footer {
-            text-align: center;
-            padding: 15px;
-            font-size: 0.9em;
-            color: #7f8c8d;
-            border-top: 1px solid #eaeaea;
-            margin-top: 10px;
-        }
-        .comparison-box {
-            background-color: #f0f7f4; 
-            border-radius: 6px; 
-            border: 1px solid #dcdcdc; 
-            padding: 15px;
-            margin-bottom: 15px;
+        /* Define Theme Variables */
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117;
+            --panel-bg: #161b22;
+            --text-main: #c9d1d9;
+            --heading-color: #ffffff;
+            --text-muted: #8b949e;
+            --accent-primary: #ff7b72; 
+            --accent-secondary: #58a6ff; 
+            --border-color: #30363d;
         }
 
-        /* --- Mobile Responsiveness --- */
-        @media (max-width: 850px) {
-            body {
-                height: auto;
-                overflow-y: auto;
-            }
-            #main-wrapper {
-                flex-direction: column;
-                overflow: visible;
-            }
-            #chart-container {
-                width: 100%;
-                aspect-ratio: 1 / 1; /* Keeps the SVG container perfectly square on phones */
-                flex: none;
-            }
-            #info-panel {
-                max-width: 100%;
-                border-left: none;
-                border-top: 2px solid #eaeaea;
-                overflow-y: visible;
-                box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
-            }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa;
+            --panel-bg: #ffffff;
+            --text-main: #24292f;
+            --heading-color: #1f2328;
+            --text-muted: #57606a;
+            --accent-primary: #cf222e; 
+            --accent-secondary: #0969da; 
+            --border-color: #d0d7de;
+        }
+
+        :root {
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Navigation */
+        header {
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--heading-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon { color: var(--accent-primary); }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+            font-family: var(--font-mono);
+        }
+
+        nav a:hover { color: var(--accent-secondary); }
+
+        /* Theme Toggle Button */
+        .theme-switch {
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            padding: 5px 10px;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .theme-switch:hover { background-color: var(--border-color); }
+        [data-theme="dark"] .icon-moon { display: none; }
+        [data-theme="light"] .icon-sun { display: none; }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 40px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--heading-color);
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+            padding: 12px 24px;
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-primary);
+            color: var(--panel-bg);
+            box-shadow: 0 0 15px rgba(255, 123, 114, 0.4);
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 0 40px 60px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .module-card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-secondary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .module-card:hover .module-icon { color: var(--accent-secondary); }
+
+        .module-icon {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            color: var(--accent-primary);
+            margin-bottom: 15px;
+            transition: color 0.2s;
+        }
+
+        .module-title {
+            font-size: 1.4rem;
+            margin: 0 0 10px 0;
+            color: var(--heading-color);
+        }
+
+        .module-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .module-meta {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 25px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; }
+            .header-right { flex-direction: column; gap: 10px; }
+            .hero h1 { font-size: 2.2rem; }
+            .dashboard { padding: 0 20px 40px 20px; }
         }
     </style>
 </head>
 <body>
 
-    <div id="main-wrapper">
-        <div id="chart-container">
-            <div id="chart-background"></div>
-            <!-- SVG will be injected here by D3 -->
+    <header>
+        <div class="header-left">
+            <a href="#" class="logo">
+                <span class="logo-icon">⚗️</span>
+                The_Kitchen_Lab
+            </a>
         </div>
+        <div class="header-right">
+            <nav>
+                <a href="#matrix">[Flavor_Matrix]</a>
+                <a href="#mechanics">[Mechanics]</a>
+                <a href="#elements">[Elements]</a>
+                <a href="#formulas">[Formulas]</a>
+            </nav>
+            <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme">
+                <span class="icon-sun">☀️</span>
+                <span class="icon-moon">🌙</span>
+            </button>
+        </div>
+    </header>
 
-        <div id="info-panel">
-            <h2>Spice Explorer</h2>
-            <p class="instructions">
-                <b>1. Click</b> a spice to lock its pairings.<br>
-                <b>2. Click</b> a paired spice to see their shared connection (and any spices that pair with both).<br>
-                <b>3. Click</b> the background to reset.
-            </p>
-            <div id="dynamic-content"></div>
-        </div>
+    <section class="hero">
+        <h2>Understand the chemistry.<br>Master the mechanisms.<br>Eyeball the rest.</h2>
+        <p>A data-driven approach to culinary intuition.<br>Leave the measuring spoons behind and learn the science of how food actually works.</p>
+        <a href="flavor-matrix.html" class="btn">Initialize Flavor Matrix</a>
+    </section>
+
+    <div class="dashboard">
+        <a href="flavor-matrix.html" class="module-card">
+            <div class="module-icon">⌬</div>
+            <h2 class="module-title">The Flavor Matrix</h2>
+            <p class="module-desc">Interactive chord diagrams mapping molecular flavor profiles and synergistic ingredient pairings.</p>
+            <div class="module-meta">
+                <span>STATUS: Active</span>
+                <span>DATA_VIZ</span>
+            </div>
+        </a>
+        <a href="mechanics.html" class="module-card">
+            <div class="module-icon">ΔT</div>
+            <h2 class="module-title">Kitchen Mechanics</h2>
+            <p class="module-desc">The physics of cooking. Thermodynamics, heat transfer methods, and phase changes from raw to roasted.</p>
+            <div class="module-meta">
+                <span>STATUS: Pending</span>
+                <span>PHYSICS</span>
+            </div>
+        </a>
+        <a href="elements.html" class="module-card">
+            <div class="module-icon">pH</div>
+            <h2 class="module-title">The Elements</h2>
+            <p class="module-desc">A chemical taxonomy of pantry ingredients. Solvents, catalysts, acids, bases, and aromatic compounds.</p>
+            <div class="module-meta">
+                <span>STATUS: Pending</span>
+                <span>CHEMISTRY</span>
+            </div>
+        </a>
+        <a href="formulas.html" class="module-card">
+            <div class="module-icon">ƒ(x)</div>
+            <h2 class="module-title">"Eyeball It" Formulas</h2>
+            <p class="module-desc">Scalable ratios, flowcharts, and sensory checkpoints for intuition-based cooking without rigid recipes.</p>
+            <div class="module-meta">
+                <span>STATUS: Pending</span>
+                <span>APPLIED_SCI</span>
+            </div>
+        </a>
     </div>
 
-    <div id="footer">
-        <p>Data adapted from <i>Masala Lab: The Science of Indian Cooking</i> by Krish Ashok</p>
-        <p>Made with the help of <i>Gemini 3.1</i></p>
-    </div>
+    <footer>
+        <p>SYS.VERSION: 1.0.0 | Developed with Gemini</p>
+    </footer>
 
     <script>
-        const spiceData = [
-            { name: "Cinnamon", molecules: ["Cinnamaldehyde", "Linalool", "Eugenol", "Caryophyllene"], pairs: ["Cumin", "Cardamom", "Clove", "Pepper", "Fenugreek"] },
-            { name: "Clove", molecules: ["Eugenol", "Caryophyllene"], pairs: ["Cinnamon", "Fenugreek", "Pepper", "Star Anise"] },
-            { name: "Star Anise", molecules: ["Anethole", "Cineole", "Phellandrene", "Limonene", "Pinene"], pairs: ["Nutmeg", "Mace", "Cinnamon", "Black Cardamom", "Ginger", "Pepper", "Clove"] },
-            { name: "Fennel", molecules: ["Anethole", "Limonene", "Pinene"], pairs: ["Nutmeg", "Mace", "Cinnamon", "Cardamom", "Pepper", "Cumin"] },
-            { name: "Nutmeg", molecules: ["Myristicin", "Geraniol", "Eugenol", "Sabinene"], pairs: ["Ginger", "Pepper", "Cardamom", "Clove", "Coriander", "Star Anise", "Mace"] },
-            { name: "Mace", molecules: ["Sabinene", "Terpineol", "Safrole", "Eugenol"], pairs: ["Coriander", "Star Anise", "Clove", "Cinnamon", "Cardamom", "Nutmeg"] },
-            { name: "Shahjeera", molecules: ["S-Carvone", "Limonene", "Linalool"], pairs: ["Cinnamon", "Cardamom", "Cumin", "Ginger", "Coriander"] },
-            { name: "Cumin", molecules: ["Cuminaldehyde", "Pinene", "Cymene"], pairs: ["Cinnamon", "Cardamom", "Coriander", "Carom/ajwain", "Nigella", "Star Anise"] },
-            { name: "Coriander", molecules: ["Pinene", "Cymene", "Linalool"], pairs: ["Pepper", "Black Cardamom", "Cumin", "Shahjeera", "Lemongrass"] },
-            { name: "Nigella", molecules: ["Nigellone", "Limonene", "Cymene"], pairs: ["Coriander", "Shahjeera", "Pepper", "Cinnamon", "Cumin", "Nutmeg", "Cardamom"] },
-            { name: "Black Cardamom", molecules: ["Cineole", "Pinene"], pairs: ["Nutmeg", "Cinnamon", "Coriander", "Shahjeera", "Cardamom"] },
-            { name: "Cardamom", molecules: ["a-fenchyl acetate", "Limonene", "Linalool"], pairs: ["Nutmeg", "Ginger", "Coriander", "Lemongrass"] },
-            { name: "Lemongrass", molecules: ["Citral", "Myrcene", "Linalool"], pairs: ["Coriander", "Ginger", "Pepper", "Cardamom"] },
-            { name: "Asafoetida", molecules: ["Sulphides", "Ocimene", "Acids", "Phellandrene"], pairs: ["Garlic", "Mustard", "Nigella", "Coriander", "Pepper", "Cumin"] },
-            { name: "Mustard", molecules: ["Isothiocyanates", "Pinene", "Pyrazines"], pairs: ["Chilli", "Garlic", "Ginger", "Cumin", "Nigella"] },
-            { name: "Pepper", molecules: ["Piperine", "Pinene", "Limonene", "Myrcene"], pairs: ["Chilli", "Mustard", "Ginger", "Black Cardamom", "Nutmeg", "Cardamom", "Turmeric", "Cinnamon"] },
-            { name: "Ginger", molecules: ["Gingerol", "Linalool", "Citral", "Cineole"], pairs: ["Cardamom", "Turmeric", "Cinnamon", "Pepper", "Lemongrass", "Coriander"] },
-            { name: "Saffron", molecules: ["Picrocrocin", "Safranol", "Cineole", "Pinene"], pairs: ["Shahjeera", "Pepper", "Coriander", "Cinnamon", "Ginger", "Garlic"] },
-            { name: "Poppy", molecules: ["Hexanal", "2-pentylfuran", "Limonene", "Pyrazines"], pairs: ["Chilli", "Coriander"] },
-            { name: "Carom/ajwain", molecules: ["Vinyl amyl ketone", "Thymol", "Myrcene", "Cymene"], pairs: ["Cinnamon", "Pepper", "Nigella", "Nutmeg", "Coriander", "Cardamom", "Turmeric"] },
-            { name: "Turmeric", molecules: ["Turmerone", "Cineole", "Citral", "Zingibere"], pairs: ["Cumin", "Black Cardamom", "Star Anise", "Nutmeg", "Cardamom", "Coriander", "Ginger", "Pepper"] },
-            { name: "Fenugreek", molecules: ["Sotolon", "Caryophyllene", "Pyrazines"], pairs: ["Cinnamon", "Clove", "Pepper", "Cumin", "Turmeric"] },
-            { name: "Garlic", molecules: ["Sulphides", "1-phenylethanethiol"], pairs: ["Coriander", "Pepper", "Cumin"] }
-        ];
-
-        const names = spiceData.map(d => d.name);
-        const matrix = Array(names.length).fill(0).map(() => Array(names.length).fill(0));
-
-        let activeSelection = []; 
-        let hoveredName = null;
-
-        function getLinked(sName) {
-            const sp = spiceData.find(s => s.name === sName);
-            if (!sp) return [];
-            let linked = new Set(sp.pairs);
-            spiceData.forEach(s => { if(s.pairs.includes(sName)) linked.add(s.name); });
-            return Array.from(linked).filter(n => names.includes(n));
-        }
-
-        let allMolecules = new Set();
-        spiceData.forEach(spice => spice.molecules.forEach(mol => allMolecules.add(mol)));
-        const moleculeColors = d3.scaleOrdinal(d3.schemeTableau10).domain(Array.from(allMolecules));
-
-        spiceData.forEach((spice, i) => {
-            spice.pairs.forEach(pairName => {
-                const j = names.indexOf(pairName);
-                if (j !== -1) {
-                    matrix[i][j] = 1;
-                    matrix[j][i] = 1; 
-                }
-            });
+        // Handle Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
         });
-
-        // 1. INCREASED SVG DIMENSIONS AND PADDING
-        const width = 1000;
-        const height = 1000;
-        // Pulled the innerRadius further in (200px padding) to prevent text clipping
-        const innerRadius = Math.min(width, height) * 0.5 - 200; 
-        const outerRadius = innerRadius + 15;
-
-        const viridisColors = names.map((_, i) => d3.interpolateViridis(i / (names.length - 1)));
-        const spiceColors = d3.scaleOrdinal(viridisColors).domain(names);
-
-        const chord = d3.chord()
-            .padAngle(12 / innerRadius)
-            .sortSubgroups(d3.descending)
-            .sortChords(d3.descending);
-
-        const arc = d3.arc().innerRadius(innerRadius).outerRadius(outerRadius);
-        const ribbon = d3.ribbon().radius(innerRadius);
-
-        const svg = d3.select("#chart-container")
-            .append("svg")
-            .attr("id", "chart-svg")
-            .attr("viewBox", `0 0 ${width} ${height}`)
-            .attr("preserveAspectRatio", "xMidYMid meet")
-            .append("g")
-            .attr("transform", `translate(${width / 2},${height / 2})`);
-
-        const chords = chord(matrix);
-
-        d3.select("#chart-background").on("click", () => {
-            activeSelection = [];
-            updateView();
-        });
-
-        const group = svg.append("g")
-            .selectAll("g")
-            .data(chords.groups)
-            .join("g");
-
-        group.append("path")
-            .attr("class", "group-path")
-            .attr("fill", d => spiceColors(names[d.index]))
-            .attr("stroke", d => d3.rgb(spiceColors(names[d.index])).darker())
-            .attr("d", arc)
-            .on("mouseover", handleMouseOver)
-            .on("mouseout", handleMouseOut)
-            .on("click", handleClick);
-
-        group.append("text")
-            .each(d => { d.angle = (d.startAngle + d.endAngle) / 2; })
-            .attr("dy", ".35em")
-            .attr("transform", d => `
-                rotate(${(d.angle * 180 / Math.PI - 90)})
-                translate(${outerRadius + 10})
-                ${d.angle > Math.PI ? "rotate(180)" : ""}
-            `)
-            .attr("text-anchor", d => d.angle > Math.PI ? "end" : null)
-            .attr("fill", d => d3.rgb(spiceColors(names[d.index])).darker(2))
-            .text(d => names[d.index])
-            .on("mouseover", handleMouseOver)
-            .on("mouseout", handleMouseOut)
-            .on("click", handleClick);
-
-        svg.append("g")
-            .selectAll("path")
-            .data(chords)
-            .join("path")
-            .attr("class", "chord")
-            .attr("fill", d => spiceColors(names[d.target.index]))
-            .attr("d", ribbon);
-
-        updateView();
-
-        // ---- Interactivity Logic ---- //
-
-        function handleMouseOver(event, d) {
-            hoveredName = names[d.index];
-            updateView();
-        }
-
-        function handleMouseOut(event, d) {
-            hoveredName = null;
-            updateView();
-        }
-
-        function handleClick(event, d) {
-            event.stopPropagation();
-            const clickedName = names[d.index];
-
-            if (activeSelection.length === 0) {
-                activeSelection = [clickedName];
-            } else if (activeSelection.length === 1) {
-                if (activeSelection[0] === clickedName) {
-                    activeSelection = [];
-                } else {
-                    const linked = getLinked(activeSelection[0]);
-                    if (linked.includes(clickedName)) {
-                        activeSelection.push(clickedName); 
-                    } else {
-                        activeSelection = [clickedName]; 
-                    }
-                }
-            } else if (activeSelection.length === 2) {
-                if (activeSelection.includes(clickedName)) {
-                    activeSelection = activeSelection.filter(n => n !== clickedName);
-                } else {
-                    activeSelection = [clickedName];
-                }
-            }
-            updateView();
-        }
-
-        function updateView() {
-            let commonPairs = [];
-            if (activeSelection.length === 2) {
-                const linked1 = getLinked(activeSelection[0]);
-                const linked2 = getLinked(activeSelection[1]);
-                commonPairs = linked1.filter(n => linked2.includes(n) && n !== activeSelection[0] && n !== activeSelection[1]);
-            }
-
-            svg.selectAll("path.chord").transition().duration(250).style("fill-opacity", d => {
-                const sName = names[d.source.index];
-                const tName = names[d.target.index];
-
-                if (activeSelection.length === 2) {
-                    const s1 = activeSelection[0];
-                    const s2 = activeSelection[1];
-                    if ((sName === s1 && tName === s2) || (sName === s2 && tName === s1)) return 0.85;
-                    if (commonPairs.includes(sName) && (tName === s1 || tName === s2)) return 0.4;
-                    if (commonPairs.includes(tName) && (sName === s1 || sName === s2)) return 0.4;
-                    
-                    return 0.03; 
-                } 
-                else if (activeSelection.length === 1) {
-                    const sel = activeSelection[0];
-                    if (hoveredName && hoveredName !== sel) {
-                        if ((sName === sel && tName === hoveredName) || (tName === sel && sName === hoveredName)) return 0.85;
-                        if (sName === sel || tName === sel) return 0.15; 
-                        return 0.03;
-                    }
-                    if (sName === sel || tName === sel) return 0.75;
-                    return 0.03;
-                } 
-                else {
-                    if (hoveredName) {
-                        if (sName === hoveredName || tName === hoveredName) return 0.75;
-                        return 0.05;
-                    }
-                    return 0.67; 
-                }
-            });
-
-            svg.selectAll(".group-path, text").transition().duration(250).style("opacity", d => {
-                const n = names[d.index];
-                
-                if (activeSelection.length === 2) {
-                    return (activeSelection.includes(n) || commonPairs.includes(n)) ? 1 : 0.15;
-                } else if (activeSelection.length === 1) {
-                    const sel = activeSelection[0];
-                    const linked = getLinked(sel);
-                    return (n === sel || linked.includes(n)) ? 1 : 0.15;
-                } else if (hoveredName) {
-                    const linked = getLinked(hoveredName);
-                    return (n === hoveredName || linked.includes(n)) ? 1 : 0.15;
-                }
-                return 1;
-            });
-
-            updateSidePanel(commonPairs);
-        }
-
-        function updateSidePanel(commonPairs = []) {
-            const panel = d3.select("#dynamic-content");
-            
-            let displayNames = [];
-            if (activeSelection.length > 0) {
-                displayNames = activeSelection;
-            } else if (hoveredName) {
-                displayNames = [hoveredName];
-            }
-
-            if (displayNames.length === 0) {
-                panel.html("<div style='text-align:center; padding: 40px 0; color:#bdc3c7;'><i>Diagram is idle.<br>Click a spice to begin exploring.</i></div>");
-                return;
-            }
-
-            if (displayNames.length === 1) {
-                const spiceName = displayNames[0];
-                const spiceInfo = spiceData.find(s => s.name === spiceName);
-                
-                let html = `<h3>${spiceName}</h3>`;
-                html += `<h4>Primary Flavor Molecules:</h4><div style="margin-bottom: 20px;">`;
-                spiceInfo.molecules.forEach(mol => {
-                    html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; border: 2px solid transparent;">${mol}</span>`;
-                });
-                
-                html += `</div><h4>Known Pairings:</h4><div>`;
-                
-                const linked = getLinked(spiceName);
-                if (linked.length === 0) html += `<i>No mapped pairings</i>`;
-
-                linked.forEach(pairName => {
-                    const pairData = spiceData.find(s => s.name === pairName);
-                    if (pairData) {
-                        html += `<div class="paired-spice-item" onclick="handleClick(new Event('click'), {index: ${names.indexOf(pairName)}})">
-                                    <span class="paired-spice-name">${pairName}</span>`;
-                        
-                        pairData.molecules.forEach(mol => {
-                            const isShared = spiceInfo.molecules.includes(mol);
-                            const borderStyle = isShared ? "border: 2px solid #2c3e50;" : "border: 2px solid transparent;";
-                            html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
-                        });
-                        html += `</div>`;
-                    }
-                });
-                html += `</div>`;
-                panel.html(html);
-            }
-
-            if (displayNames.length === 2) {
-                const s1 = spiceData.find(s => s.name === displayNames[0]);
-                const s2 = spiceData.find(s => s.name === displayNames[1]);
-                
-                const sharedMols = s1.molecules.filter(m => s2.molecules.includes(m));
-                
-                let html = `<h3>${s1.name} & ${s2.name}</h3>`;
-                
-                html += `<div class="comparison-box">
-                            <h4 style="margin-top:0;">Shared Molecules</h4>`;
-                if (sharedMols.length > 0) {
-                    sharedMols.forEach(mol => {
-                        html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; border: 2px solid #2c3e50;">${mol}</span>`;
-                    });
-                } else {
-                    html += `<i style="color:#7f8c8d; font-size: 0.9em;">No explicitly shared molecules documented, but they are a known pairing.</i>`;
-                }
-                html += `</div>`;
-
-                html += `<div style="margin-bottom: 20px;">
-                            <h4>${s1.name} Profile:</h4>`;
-                s1.molecules.forEach(mol => {
-                    const borderStyle = sharedMols.includes(mol) ? "border: 2px solid #2c3e50;" : "border: 2px solid transparent;";
-                    html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
-                });
-                html += `</div>`;
-
-                html += `<div>
-                            <h4>${s2.name} Profile:</h4>`;
-                s2.molecules.forEach(mol => {
-                    const borderStyle = sharedMols.includes(mol) ? "border: 2px solid #2c3e50;" : "border: 2px solid transparent;";
-                    html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
-                });
-                html += `</div>`;
-
-                if (commonPairs.length > 0) {
-                    html += `<hr style="border: 0; border-top: 1px solid #eaeaea; margin: 25px 0 15px 0;">`;
-                    html += `<h4>Spices that pair with both:</h4><div>`;
-                    
-                    commonPairs.forEach(cpName => {
-                        const cpData = spiceData.find(s => s.name === cpName);
-                        if (cpData) {
-                            html += `<div class="paired-spice-item" onclick="handleClick(new Event('click'), {index: ${names.indexOf(cpName)}})">
-                                        <span class="paired-spice-name">${cpName}</span>`;
-                            
-                            cpData.molecules.forEach(mol => {
-                                const isShared = s1.molecules.includes(mol) || s2.molecules.includes(mol);
-                                const borderStyle = isShared ? "border: 2px solid #2c3e50;" : "border: 2px solid transparent;";
-                                html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
-                            });
-                            html += `</div>`;
-                        }
-                    });
-                    html += `</div>`;
-                }
-                
-                panel.html(html);
-            }
-        }
     </script>
 </body>
 </html>
