@@ -19,15 +19,30 @@
         .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
         .logo span { color: var(--accent-primary); }
         .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
-        .theme-switch { background: none; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; padding: 5px 10px; color: var(--text-main); }
+        .nav-link:hover { color: var(--accent-secondary); }
+        .theme-switch { background: none; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; padding: 5px 10px; color: var(--text-main); transition: all 0.2s; }
+        .theme-switch:hover { background: var(--border-color); }
         [data-theme="dark"] .icon-moon { display: none; } [data-theme="light"] .icon-sun { display: none; }
         
-        /* Formulas Layout */
+        /* Layout */
         main { padding: 40px; max-width: 1000px; margin: 0 auto; flex: 1; width: 100%; box-sizing: border-box; }
         .page-header { border-bottom: 1px dashed var(--border-color); padding-bottom: 20px; margin-bottom: 40px; }
         .page-header h1 { font-family: var(--font-mono); color: #2ea043; margin: 0 0 10px 0; font-size: 2rem; }
         .page-header p { color: var(--text-muted); margin: 0; font-size: 1.1rem; }
 
+        /* Section Headings */
+        .section-heading {
+            font-family: var(--font-mono);
+            color: var(--accent-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin: 40px 0 20px 0;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        /* Formula Card (General Ratios) */
         .formula-card { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 30px; margin-bottom: 30px; }
         .formula-card h2 { font-size: 1.8rem; margin-top: 0; color: var(--heading-color); }
         
@@ -46,6 +61,52 @@
         .sense-box h4 { margin: 0 0 5px 0; font-family: var(--font-mono); color: var(--text-main); }
         .sense-box p { margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.4; }
 
+        /* Specific Recipe Grid */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .recipe-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .recipe-card h3 {
+            color: var(--heading-color);
+            margin: 0 0 10px 0;
+            font-size: 1.4rem;
+        }
+
+        .recipe-card p {
+            color: var(--text-muted);
+            margin: 0 0 15px 0;
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .recipe-meta {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+
         footer { border-top: 1px solid var(--border-color); text-align: center; padding: 20px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
         @media (max-width: 768px) { header { flex-direction: column; gap: 15px; } main { padding: 20px; } .ratio-part { font-size: 0.75rem; } }
     </style>
@@ -57,16 +118,19 @@
             <a href="index.html" class="nav-link">[ ← Dashboard ]</a>
         </div>
         <div class="header-right">
-            <button id="theme-toggle" class="theme-switch"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+            <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
         </div>
     </header>
 
     <main>
         <div class="page-header">
             <h1>[Eyeball_It_Formulas]</h1>
-            <p>Scalable ratios and sensory checkpoints. No measuring cups required.</p>
+            <p>Scalable ratios and sensory checkpoints. Just wing it.</p>
         </div>
 
+        <!-- SEGMENT 1: GENERAL FORMULAS -->
+        <h2 class="section-heading">Universal Ratios</h2>
+        
         <div class="formula-card">
             <h2>The Universal Vinaigrette</h2>
             <p style="color: var(--text-muted); margin-bottom: 25px;">A stable emulsion of liquid fat and acidic water. Scales from a single serving to a gallon jug.</p>
@@ -86,7 +150,7 @@
             <div class="sensory-grid">
                 <div class="sense-box">
                     <h4>Visual Cue</h4>
-                    <p>The mixture should turn opaque and creamy. If pools of clear oil remain on the edges, it has "broken" and needs more vigorous agitation or a drop of water.</p>
+                    <p>The mixture should turn opaque and creamy. If pools of clear oil remain on the edges, it has "broken" and needs more vigorous agitation.</p>
                 </div>
                 <div class="sense-box">
                     <h4>Textural Feel</h4>
@@ -94,9 +158,28 @@
                 </div>
                 <div class="sense-box">
                     <h4>Taste Check</h4>
-                    <p>It should taste overly aggressive and acidic on a spoon. It will mellow significantly once dispersed over the high water content of salad greens.</p>
+                    <p>It should taste overly aggressive and acidic on a spoon. It will mellow significantly once dispersed over greens/salads.</p>
                 </div>
             </div>
+        </div>
+
+        <!-- SEGMENT 2: SPECIFIC RECIPES (VISUAL PROTOCOLS) -->
+        <h2 class="section-heading">Eyeball It Recipes</h2>
+        
+        <div class="recipe-grid">
+            <!-- Biryani Card -->
+            <a href="recipes/biriyani.html" class="recipe-card">
+                <h3>Chicken Biryani</h3>
+                <p>A full visual assembly Gantt chart detailing the mechanics of marination, tempering, and Maillard browning.</p>
+                
+            </a>
+            
+            <!-- Placeholder for future recipes -->
+            <a href="recipes/cremebrulee.html" class="recipe-card">
+                <h3>Crème Brûlée</h3>
+                <p>How to make a fairly good French dessert that serves 3.</p>
+                
+            </a>
         </div>
     </main>
 
