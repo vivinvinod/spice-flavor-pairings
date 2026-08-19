@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Maillard Reaction | The Kitchen Lab</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+    
+    <!-- MathJax Configuration to enable $ inline math -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; 
+            --heading-color: #ffffff; --text-muted: #8b949e; 
+            --accent-primary: #ff7b72; --accent-secondary: #58a6ff; 
+            --border-color: #30363d; --table-header: rgba(88, 166, 255, 0.1);
+            --row-alt: rgba(255, 255, 255, 0.02);
+        }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; 
+            --heading-color: #1f2328; --text-muted: #57606a; 
+            --accent-primary: #cf222e; --accent-secondary: #0969da; 
+            --border-color: #d0d7de; --table-header: rgba(9, 105, 218, 0.05);
+            --row-alt: rgba(0, 0, 0, 0.02);
+        }
+        :root {
+            --font-main: 'Segoe UI', system-ui, sans-serif;
+            --font-mono: 'SFMono-Regular', Consolas, monospace;
+        }
+
+        body {
+            font-family: var(--font-main); background: var(--bg-color); color: var(--text-main);
+            margin: 0; display: flex; flex-direction: column; min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header Layout */
+        header {
+            border-bottom: 1px solid var(--border-color); background: var(--panel-bg);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .header-left, .header-right { display: flex; align-items: center; gap: 20px; }
+        
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
+        .logo span { color: var(--accent-primary); }
+        .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+        .nav-link:hover { color: var(--accent-secondary); }
+        
+        /* Theme Toggle Button */
+        .theme-switch { 
+            background: none; border: 1px solid var(--border-color); border-radius: 6px; 
+            cursor: pointer; padding: 5px 10px; color: var(--text-main); font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        .theme-switch:hover { background: var(--border-color); }
+        [data-theme="dark"] .icon-moon { display: none; } 
+        [data-theme="light"] .icon-sun { display: none; }
+
+        main { padding: 40px; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; box-sizing: border-box; }
+        
+        .equation-box {
+            background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 25px; margin-bottom: 30px; text-align: center;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .equation { font-family: var(--font-mono); font-size: 1.5rem; color: var(--accent-secondary); font-weight: bold; }
+        
+        /* Static Phase Timeline */
+        .timeline-container { display: flex; gap: 15px; margin-bottom: 40px; }
+        .timeline-stage {
+            flex: 1; background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .color-bar { height: 12px; width: 100%; }
+        .stage-1-color { background-color: #d17583; } 
+        .stage-2-color { background-color: #b08d7a; } 
+        .stage-3-color { background-color: #8c593b; } 
+        
+        .stage-content { padding: 20px; }
+        .stage-title { font-family: var(--font-mono); font-weight: bold; color: var(--heading-color); margin: 0 0 5px 0; font-size: 1.1rem; }
+        .stage-temp { font-size: 0.85rem; color: var(--accent-primary); font-family: var(--font-mono); margin-bottom: 10px; font-weight: bold;}
+        .stage-desc { font-size: 0.9rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+        /* Data Table Styles */
+        .table-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: background 0.3s, border-color 0.3s;
+        }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        
+        th {
+            background-color: var(--table-header);
+            color: var(--accent-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--border-color);
+            letter-spacing: 0.5px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            vertical-align: top;
+            transition: border-color 0.3s;
+        }
+
+        tbody tr:nth-child(even) { background-color: var(--row-alt); }
+        tbody tr:last-child td { border-bottom: none; }
+        
+        .compound-name { font-weight: bold; color: var(--heading-color); font-family: var(--font-mono); }
+        .compound-formula { color: var(--accent-primary); font-size: 1.1rem; }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; }
+            .timeline-container { flex-direction: column; }
+            th, td { padding: 10px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="../index.html" class="logo"><span>⚗️</span> The_Kitchen_Lab</a>
+            <a href="../mechanics.html" class="nav-link">[ ← Back to Mechanics ]</a>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+        </div>
+    </header>
+
+    <main>
+        <div style="margin-bottom: 30px;">
+            <h1 style="color: var(--heading-color); font-family: var(--font-mono); margin: 0 0 10px 0;">[Maillard_Reaction]</h1>
+            <p style="color: var(--text-muted); margin: 0;">A form of non-enzymatic browning that creates hundreds of highly complex flavor compounds.</p>
+        </div>
+
+        <div class="equation-box">
+            <p style="margin-top:0; color:var(--text-muted); font-size: 0.9rem; text-transform:uppercase;">The Base Reaction</p>
+            <div class="equation">Amino Acid + Reducing Sugar + Heat(Δ)</div>
+            <p style="margin-bottom:0; font-size: 0.95rem; color: var(--text-main); margin-top: 15px;">Proteins provide the structural amino acids, while traces of simple sugars provide the reactive base. When surface moisture evaporates, temperature spikes, triggering the reaction cascade.</p>
+        </div>
+
+        <h3 style="color: var(--heading-color); font-family: var(--font-mono); margin-bottom: 15px;">Reaction Phases</h3>
+        <div class="timeline-container">
+            <!-- Stage 1 -->
+            <div class="timeline-stage">
+                <div class="color-bar stage-1-color"></div>
+                <div class="stage-content">
+                    <p class="stage-title">1. Condensation</p>
+                    <p class="stage-temp">~100°C to 140°C</p>
+                    <p class="stage-desc">Amino acids and sugars fuse to form an Amadori compound. Moisture is evaporating. There is no visible color change or roasted flavor yet.</p>
+                </div>
+            </div>
+            <!-- Stage 2 -->
+            <div class="timeline-stage">
+                <div class="color-bar stage-2-color"></div>
+                <div class="stage-content">
+                    <p class="stage-title">2. Degradation</p>
+                    <p class="stage-temp">140°C to 150°C</p>
+                    <p class="stage-desc">The Amadori compounds begin to break down into reactive intermediate components. A slight yellowing occurs as initial aromas are released.</p>
+                </div>
+            </div>
+            <!-- Stage 3 -->
+            <div class="timeline-stage">
+                <div class="color-bar stage-3-color"></div>
+                <div class="stage-content">
+                    <p class="stage-title">3. Polymerization</p>
+                    <p class="stage-temp">150°C to 165°C</p>
+                    <p class="stage-desc">The final cascade. Strecker degradation produces volatile aroma compounds, while melanoidins polymerize to form rich, brown pigments.</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="color: var(--heading-color); font-family: var(--font-mono); margin-bottom: 15px;">Synthesized Compounds</h3>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Formula</th>
+                        <th>Aromatic Profile</th>
+                        <th>Reaction Mechanism</th>
+                        <th>Common Occurrences</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="compound-name">Pyrazines</td>
+                        <td class="compound-formula">$C_4H_4N_2$</td>
+                        <td>Highly pungent. Distinctly roasted, toasted, earthy, and nutty notes.</td>
+                        <td>Formed via Strecker degradation when amino acids react with dicarbonyl compounds at high heat, creating a heterocyclic nitrogen ring.</td>
+                        <td>Coffee beans, roasted nuts, baked bread crusts, grilled steaks, and dark chocolate.</td>
+                    </tr>
+                    <tr>
+                        <td class="compound-name">Thiophenes</td>
+                        <td class="compound-formula">$C_4H_4S$</td>
+                        <td>Savory, meaty, roasted, and slightly sulfurous (allium-like) characteristics.</td>
+                        <td>Synthesized when sulfur-containing amino acids (like cysteine and methionine) break down and interact with reducing sugars.</td>
+                        <td>Roasted beef and chicken, toasted sesame oil, and fried onions.</td>
+                    </tr>
+                    <tr>
+                        <td class="compound-name">Furanones</td>
+                        <td class="compound-formula">$C_4H_4O_2$</td>
+                        <td>Sweet, caramel-like, burnt sugar, and deeply fruity notes.</td>
+                        <td>Generated through the dehydration of sugars and subsequent Amadori rearrangements. They rely heavily on the carbohydrate portion of the food.</td>
+                        <td>Caramelized onions, baked goods, roasted fruits, and soy sauce.</td>
+                    </tr>
+                    <tr>
+                        <td class="compound-name">Pyrroles</td>
+                        <td class="compound-formula">$C_4H_5N$</td>
+                        <td>Cereal, corn-like, toasted grain, and slightly sweet nutty aromas.</td>
+                        <td>Produced through the reaction of amino acids with furanoses (sugar degradation products) to form a five-membered nitrogen-containing aromatic ring.</td>
+                        <td>Popcorn, baked cereals, roasted grains, and toasted oats.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // Theme Toggle Logic
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+    </script>
+</body>
+</html>
