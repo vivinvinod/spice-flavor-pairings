@@ -33,8 +33,8 @@
             --molecule-border: #24292f; --box-highlight: rgba(9, 105, 218, 0.05);
         }
         :root {
-            --font-main: 'Segoe UI', system-ui, sans-serif;
-            --font-mono: 'SFMono-Regular', Consolas, monospace;
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
         }
 
         body {
@@ -74,11 +74,14 @@
         .action { justify-content: center; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem !important; }
         .clickable { cursor: pointer; border-left: 4px solid var(--accent-primary); transition: background 0.2s, padding-left 0.2s; font-weight: 500; }
         .clickable:hover { background: var(--hover-bg) !important; padding-left: 16px; }
-        .marinate { grid-column: 2; grid-row: 3 / 5; } .saute-chick { grid-column: 3; grid-row: 3 / 8; } .saute-rice { grid-column: 4; grid-row: 5 / 8; } .layer { grid-column: 5; grid-row: 3 / 12; } .oven { grid-column: 6; grid-row: 3 / 12; }
+        .marinate { grid-column: 2; grid-row: 3 / 5; } .saute-chick { grid-column: 3; grid-row: 3 / 7; } .saute-rice { grid-column: 4; grid-row: 5 / 8; } .layer { grid-column: 5; grid-row: 3 / 12; } .oven { grid-column: 6; grid-row: 3 / 12; }
 
         /* Mechanics Box */
         .mechanics-box { background: var(--box-highlight); border: 1px solid var(--accent-secondary); border-radius: 6px; padding: 20px; }
         .chem-type { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-primary); margin-bottom: 10px; display: inline-block; }
+        .mech-links { margin: 14px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+        .mech-links a { color: var(--accent-secondary); text-decoration: none; font-weight: bold; margin-right: 12px; white-space: nowrap; }
+        .mech-links a:hover { text-decoration: underline; }
         .chem-notes { color: var(--text-main); line-height: 1.6; font-size: 0.95rem; margin: 0;}
 
         /* Flavor Matrix (Small Sidebar Version) */
@@ -105,8 +108,8 @@
 
     <header>
         <div class="header-left">
-            <a href="../index.html" class="logo"><span>⚗️</span> The_Kitchen_Lab</a>
-            <a href="../formulas.html" class="nav-link">[ ← Back to Formulas ]</a>
+            <a href="../index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="../formulas.html" class="nav-link">← Back to Formulas</a>
         </div>
         <div class="header-right">
             <button id="theme-toggle" class="theme-switch"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
@@ -123,10 +126,10 @@
                 <div class="step-top" style="grid-row: 2;">Toast and pulverize whole spices. Soak basmati rice (10 min).</div>
 
                 <div class="clickable" onclick="inspectProcess('chicken')" style="grid-row: 3; grid-column: 1;">2x chicken thigh and leg with bone</div>
-                <div class="clickable" onclick="inspectProcess('yoghurt')" style="grid-row: 4; grid-column: 1;">Yoghurt, lime juice, ginger garlic, spice powders (Turmeric, coriander, red chilly, salt, clove, cinnamon)</div>
-                <div class="clickable" onclick="inspectProcess('rice')" style="grid-row: 5; grid-column: 1;">160g rice basmati</div>
-                <div class="clickable" onclick="inspectProcess('spices-whole')" style="grid-row: 6; grid-column: 1;">Whole Spices (green & black cardamom, cloves, cassia, star anise, lemon, bay leaves)</div>
-                <div class="clickable" onclick="inspectProcess('ghee')" style="grid-row: 7; grid-column: 1;">Ghee</div>
+                <div class="clickable" onclick="inspectProcess('yoghurt')" style="grid-row: 4; grid-column: 1;">Yoghurt, lime juice, ginger garlic, spice powders (Turmeric, coriander, red chilli, salt, clove, cinnamon)</div>
+                <div class="clickable" onclick="inspectProcess('spices-whole')" style="grid-row: 5; grid-column: 1;">Whole Spices (green & black cardamom, cloves, cassia, star anise, lemon, bay leaves)</div>
+                <div class="clickable" onclick="inspectProcess('ghee')" style="grid-row: 6; grid-column: 1;">Ghee</div>
+                <div class="clickable" onclick="inspectProcess('rice')" style="grid-row: 7; grid-column: 1;">160g rice basmati</div>
                 <div class="clickable" onclick="inspectProcess('spices-assembly')" style="grid-row: 8; grid-column: 1;">Cinnamon stick, nutmeg, mace, star anise, green & black cardamom, fennel seeds, cloves, Ghee/butter</div>
                 <div class="clickable" onclick="inspectProcess('coriander')" style="grid-row: 9; grid-column: 1;">Fresh Coriander leaves</div>
                 <div class="clickable" onclick="inspectProcess('saffron')" style="grid-row: 10; grid-column: 1;">Saffron Cream</div>
@@ -141,7 +144,7 @@
 
             <h3 class="panel-title">Process Mechanics</h3>
             <div class="mechanics-box" id="process-content">
-                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Select an ingredient block above to understand the physics and chemistry of its preparation.</p>
+                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Click an ingredient in the chart to read what happens to it while it cooks.</p>
             </div>
         </div>
 
@@ -155,7 +158,7 @@
 
             <h3 class="panel-title">Molecule Inspector</h3>
             <div id="dynamic-content">
-                <p style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono); font-size: 0.9em; margin: 0;">Select a node in the network to analyze its compounds.</p>
+                <p style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono); font-size: 0.9em; margin: 0;">Click a spice in the network to see its main aroma compounds and what it pairs with here.</p>
             </div>
         </div>
 
@@ -171,16 +174,25 @@
 
         // --- SECTION 1: GANTT CHART MECHANICS ---
         const processData = {
-            'chicken': { title: 'Bone-In Chicken', type: 'PROTEIN // COLLAGEN SOURCE', notes: 'Dark meat contains high amounts of myoglobin and fat, allowing it to withstand prolonged cooking without drying out. The bone-in cuts provide marrow and collagen, which break down into gelatin under heat, significantly increasing the rich mouthfeel of the final dish.' },
-            'yoghurt': { title: 'Yoghurt & Spice Marinade', type: 'ACIDIC TENDERIZER // SOLVENT', notes: 'Lactic acid from the yoghurt gently denatures the outer layer of meat proteins, tenderizing it without turning it to mush. The fat in the yoghurt acts as a solvent for fat-soluble spice compounds.' },
-            'rice': { title: 'Basmati Rice', type: 'STARCH // AROMATIC', notes: 'A long-grain starch profile that stays separate when cooked. Basmati contains a remarkably high concentration of the flavor compound 2-Acetyl-1-pyrroline (2-AP), which is chemically responsible for its distinct pandan and toasted popcorn aroma.' },
-            'spices-whole': { title: 'Whole Spices (Tempering)', type: 'VOLATILE OILS', notes: 'Subjecting whole spices to hot fat (blooming/tempering) triggers flavor extraction. Heat causes the plant cells to burst, releasing fat-soluble essential oils directly into the cooking medium to form a base flavor profile.' },
-            'ghee': { title: 'Ghee (Clarified Butter)', type: 'LIPID // NON-POLAR SOLVENT', notes: 'Because milk solids and water have been removed, ghee has an exceptionally high smoke point (approx. 250°C). It is rich in Butyric acid (offering a nutty flavor) and acts as the perfect non-polar solvent to carry complex spice molecules.' },
-            'spices-assembly': { title: 'Assembly Spices (Garam Masala)', type: 'LATE-STAGE AROMATICS', notes: 'Added late in the cooking process to preserve highly volatile aroma compounds that would otherwise boil away if subjected to the prolonged sautéing phase. Provides top-notes of sweetness and warmth.' },
-            'coriander': { title: 'Fresh Coriander', type: 'FRESH AROMATICS', notes: 'Provides bright, citrusy top-notes largely due to Linalool. Because these compounds are highly volatile and fragile, fresh herbs are always added at the very end (or as a layer) so heat does not completely destroy their chemical structure.' },
-            'saffron': { title: 'Saffron Cream', type: 'PIGMENT // WATER & FAT SOLUBLE', notes: 'Saffron contains Crocin (a water-soluble yellow pigment) and Safranal (the primary aroma compound). Steeping it in cream utilizes both the water content and the fat content to achieve maximum extraction of both color and flavor.' },
-            'onions': { title: 'Caramelized Onions (Birista)', type: 'MAILLARD BROWNING', notes: 'Prolonged heat drives off water and breaks down the onion\'s complex carbohydrates into simple sugars (caramelization). Simultaneously, trace proteins react with those sugars (Maillard reaction) to form hundreds of new, deeply savory bisulfide flavor compounds.' }
+            'chicken': { mech: ["proteins"], title: 'Bone-In Chicken', type: 'PROTEIN · COLLAGEN SOURCE', notes: 'Thighs and legs have more fat and connective tissue than breast, so they can take a long cook without drying out. The connective tissue and the bones give up collagen, which turns into gelatin as it cooks and makes the gravy thicker and richer.' },
+            'yoghurt': { mech: ["acids", "salt"], title: 'Yoghurt & Spice Marinade', type: 'MILD ACID · FAT CARRIER', notes: 'Yoghurt is only mildly acidic, so it softens the surface of the meat slowly. A marinade of just lime juice left for an hour would make the outside mealy. The milk fat in the yoghurt also dissolves the flavor compounds in the spice powders and holds them on the chicken.' },
+            'rice': { mech: ["starch"], title: 'Basmati Rice', type: 'STARCH · AROMATIC', notes: 'Basmati is a long-grain rice with a lot of amylose, the starch that keeps grains firm and separate rather than sticky. The short soak lets the grains take up some water, so they cook evenly and lengthen without breaking. Its smell comes from 2-acetyl-1-pyrroline (2-AP), the same compound you smell in pandan leaves and popcorn.' },
+            'spices-whole': { mech: ["blooming"], title: 'Whole Spices (Tempering)', type: 'VOLATILE OILS · FAT EXTRACTION', notes: 'Most of the aroma in whole spices is in oils that dissolve in fat much better than in water. Frying them in hot ghee first gets those oils into the fat, and the fat then carries them into everything cooked in it afterwards. Keep the heat moderate. Spices that turn dark brown taste bitter.' },
+            'ghee': { mech: ["fats"], title: 'Ghee (Clarified Butter)', type: 'FAT · COOKING MEDIUM', notes: 'Ghee is butter with the water cooked off and the milk solids removed. Without the solids it can get to about 250°C before it smokes, while butter burns at about 150°C. The nutty smell comes from the milk solids browning while the ghee is made. Like any fat, it carries the spice flavors through the dish.' },
+            'spices-assembly': { mech: ["blooming"], title: 'Assembly Spices (Garam Masala)', type: 'LATE-STAGE AROMATICS', notes: 'These go in at the layering stage instead of at the start. The lighter aroma compounds in nutmeg, mace, fennel and cardamom evaporate if they are fried for a long time. Added late, they are still there when you open the pot.' },
+            'coriander': { title: 'Fresh Coriander', type: 'FRESH AROMATICS', notes: 'The smell of the leaves comes mostly from aldehydes such as (E)-2-decenal, and these break down quickly with heat. Layering the leaves in near the end keeps some of that fresh, green taste. The seeds taste quite different because their aroma is mostly linalool.' },
+            'saffron': { mech: ["blooming"], title: 'Saffron Cream', type: 'PIGMENT · WATER & FAT SOLUBLE', notes: 'The yellow color in saffron comes from crocin, which dissolves in water. The smell is mostly safranal, which dissolves better in fat. Cream contains both water and fat, so it takes up both. Give it time. The longer it sits, the deeper the color.' },
+            'onions': { mech: ["caramelization", "maillard"], title: 'Caramelized Onions (Birista)', type: 'CARAMELIZATION · MAILLARD', notes: 'Cooking the onions slowly drives off their water, and once they are fairly dry their sugars start to brown. Part of this is caramelization, where the sugar itself breaks down. Part is Maillard browning, where sugars react with the small amount of protein in the onion. Red onions have plenty of sugar, so they brown well. Take them off when they are deep brown. A minute more and they turn bitter.' }
         };
+
+
+        // Links from each ingredient to the matching card on the Kitchen Mechanics page
+        const mechNames = {"maillard": "The Maillard Reaction", "caramelization": "Caramelization", "fats": "Fats & Smoke Points", "blooming": "Blooming Spices", "emulsification": "Emulsification", "proteins": "Protein Denaturation", "starch": "Starch Gelatinization", "salt": "Salt & Brining", "acids": "Acids", "heat": "Heat Transfer"};
+        function mechLinks(ids) {
+            if (!ids || !ids.length) return '';
+            return '<p class="mech-links">Science behind it: ' + ids.map(id =>
+                `<a href="../mechanics.html#${id}">${mechNames[id]} →</a>`).join(' ') + '</p>';
+        }
 
         function inspectProcess(key) {
             const data = processData[key];
@@ -190,6 +202,7 @@
                     <h3 style="color: var(--heading-color); margin-top: 0; margin-bottom: 5px;">${data.title}</h3>
                     <span class="chem-type">${data.type}</span>
                     <p class="chem-notes">${data.notes}</p>
+                        ${mechLinks(data.mech)}
                 `;
             }
         }
@@ -360,7 +373,7 @@
             let displayNames = activeSelection.length > 0 ? activeSelection : (hoveredName ? [hoveredName] : []);
 
             if (displayNames.length === 0) {
-                panel.html("<p style='color: var(--text-muted); font-style: italic; font-family: var(--font-mono); font-size: 0.9em; margin:0;'>Awaiting input...<br>Select a spice from the network to analyze its compounds.</p>");
+                panel.html("<p style='color: var(--text-muted); font-style: italic; font-family: var(--font-mono); font-size: 0.9em; margin:0;'>Click a spice in the network to see its main aroma compounds and what it pairs with here.</p>");
                 return;
             }
 

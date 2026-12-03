@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools &amp; Techniques | The Kitchen Lab</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+    <style>
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9;
+            --heading-color: #ffffff; --text-muted: #8b949e; --accent-primary: #ff7b72;
+            --accent-secondary: #58a6ff; --border-color: #30363d;
+            --good: #3fb950; --bad: #f85149;
+        }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f;
+            --heading-color: #1f2328; --text-muted: #57606a; --accent-primary: #cf222e;
+            --accent-secondary: #0969da; --border-color: #d0d7de;
+            --good: #1a7f37; --bad: #cf222e;
+        }
+        :root {
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            /* one colour per section, readable on both themes */
+            --c-pressure: #e5534b; --c-iron: #c69026; --c-knife: #2f81f7; --c-rest: #8957e5; --c-fix: #2da44e;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-main); background: var(--bg-color); color: var(--text-main); margin: 0; display: flex; flex-direction: column; min-height: 100vh; transition: background 0.3s, color 0.3s; }
+        header { border-bottom: 1px solid var(--border-color); background: var(--panel-bg); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s; }
+        .header-left, .header-right { display: flex; align-items: center; gap: 20px; }
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
+        .logo span { color: var(--accent-primary); }
+        .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+        .nav-link:hover { color: var(--accent-secondary); }
+        .theme-switch { background: none; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; padding: 5px 10px; color: var(--text-main); }
+        [data-theme="dark"] .icon-moon { display: none; } [data-theme="light"] .icon-sun { display: none; }
+
+        /* Page layout */
+        main { padding: 40px; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; box-sizing: border-box; }
+        .page-header { border-bottom: 1px dashed var(--border-color); padding-bottom: 20px; margin-bottom: 25px; }
+        .page-header h1 { font-family: var(--font-mono); color: var(--accent-secondary); margin: 0 0 10px 0; font-size: 2rem; }
+        .page-header p { color: var(--text-muted); margin: 0; font-size: 1.1rem; }
+
+        /* Sticky table of contents */
+        .toc { position: sticky; top: 0; z-index: 10; background: var(--bg-color); padding: 12px 0; margin-bottom: 30px; border-bottom: 1px solid var(--border-color); display: flex; gap: 10px; overflow-x: auto; scrollbar-width: thin; }
+        .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--border-color); border-left: 4px solid var(--sec); border-radius: 20px; background: var(--panel-bg); color: var(--text-main); text-decoration: none; font-size: 0.9rem; transition: background 0.2s, color 0.2s; }
+        .toc a:hover, .toc a.active { background: var(--sec); color: #fff; border-color: var(--sec); }
+
+        /* Sections */
+        section.tool { scroll-margin-top: 80px; margin-bottom: 60px; }
+        .tool-head { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+        .tool-icon { font-size: 3rem; line-height: 1; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--panel-bg); border: 2px solid var(--sec); flex-shrink: 0; }
+        .tool-head h2 { margin: 0 0 4px 0; font-size: 1.6rem; color: var(--heading-color); }
+        .tool-head p { margin: 0; color: var(--text-muted); }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+        .card { background: var(--panel-bg); border: 1px solid var(--border-color); border-top: 5px solid var(--sec); border-radius: 8px; overflow: hidden; }
+        .card.wide { grid-column: 1 / -1; }
+        .card-header { background: color-mix(in srgb, var(--sec) 10%, transparent); border-bottom: 1px solid var(--border-color); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .card-header h3 { margin: 0; font-size: 1.1rem; color: var(--heading-color); }
+        .tag { font-size: 0.75rem; font-weight: bold; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sec); white-space: nowrap; }
+        .card-body { padding: 18px 20px; }
+        .card-body p, .card-body li { color: var(--text-muted); font-size: 0.95rem; line-height: 1.55; }
+        .card-body p:first-child { margin-top: 0; }
+        .card-body p:last-child { margin-bottom: 0; }
+        .card-body strong { color: var(--text-main); }
+        .card-body ul { padding-left: 20px; margin: 0; }
+
+        .data-readout { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 4px; padding: 15px; font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent-primary); line-height: 1.6; }
+
+        .science-link { display: inline-block; margin-top: 14px; font-size: 0.85rem; color: var(--accent-secondary); text-decoration: none; border: 1px dashed var(--accent-secondary); border-radius: 4px; padding: 4px 10px; }
+        .science-link:hover { background: color-mix(in srgb, var(--accent-secondary) 12%, transparent); }
+
+        /* Tables */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        th { color: var(--heading-color); background: var(--bg-color); font-size: 0.85rem; }
+        td { color: var(--text-main); }
+        td.num { white-space: nowrap; font-weight: bold; }
+        tr:hover td { background: color-mix(in srgb, var(--sec) 6%, transparent); }
+        .note { font-size: 0.85rem !important; color: var(--text-muted); margin-top: 12px !important; }
+
+        /* Boiling point bars */
+        .bars { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
+        .bar-row { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-muted); }
+        .bar { height: 22px; border-radius: 4px; color: #fff; font-size: 0.8rem; font-weight: bold; display: flex; align-items: center; padding-left: 8px; box-sizing: border-box; }
+
+        /* Do / Don't */
+        .dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .dodont > div { border-radius: 6px; padding: 12px 14px; border: 1px solid var(--border-color); background: var(--bg-color); }
+        .dodont h4 { margin: 0 0 8px 0; font-size: 0.95rem; }
+        .dodont .do h4 { color: var(--good); }
+        .dodont .dont h4 { color: var(--bad); }
+        .dodont ul { list-style: none; padding: 0; }
+        .dodont li { padding-left: 22px; position: relative; margin-bottom: 6px; }
+        .dodont .do li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: bold; }
+        .dodont .dont li::before { content: "✗"; position: absolute; left: 0; color: var(--bad); font-weight: bold; }
+
+        /* Quick fixes */
+        .fix-card .card-header h3 { display: flex; align-items: center; gap: 10px; }
+        .fix-card .emoji { font-size: 1.5rem; }
+        .steps { counter-reset: step; list-style: none; padding: 0 !important; }
+        .steps li { counter-increment: step; position: relative; padding-left: 32px; margin-bottom: 8px; }
+        .steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--sec); color: #fff; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+
+        .warn { border-left: 4px solid var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); padding: 12px 14px; border-radius: 0 6px 6px 0; }
+        .warn p { margin: 0; }
+
+        .back-top { display: inline-block; margin-top: 18px; font-size: 0.85rem; color: var(--text-muted); text-decoration: none; }
+        .back-top:hover { color: var(--accent-secondary); }
+
+        footer { border-top: 1px solid var(--border-color); text-align: center; padding: 20px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; }
+            main { padding: 20px; }
+            .card-grid { grid-template-columns: 1fr; }
+            .dodont { grid-template-columns: 1fr; }
+            .tool-icon { font-size: 2.2rem; width: 56px; height: 56px; }
+            .tool-head h2 { font-size: 1.3rem; }
+            .bar-row { grid-template-columns: 1fr; gap: 4px; }
+            th, td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <a href="index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="index.html" class="nav-link">← Home</a>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-switch"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+        </div>
+    </header>
+
+    <main id="top">
+        <div class="page-header">
+            <h1>Tools &amp; Techniques</h1>
+            <p>How to use the gear, and what to do when something goes wrong.</p>
+        </div>
+
+        <nav class="toc" aria-label="Sections">
+            <a href="#pressure-cooker" style="--sec: var(--c-pressure)">🍲 Pressure cooker</a>
+            <a href="#cast-iron" style="--sec: var(--c-iron)">🍳 Cast iron &amp; pans</a>
+            <a href="#knife-basics" style="--sec: var(--c-knife)">🔪 Knife basics</a>
+            <a href="#resting-meat" style="--sec: var(--c-rest)">🌡️ Resting meat</a>
+            <a href="#quick-fixes" style="--sec: var(--c-fix)">🩹 Quick fixes</a>
+        </nav>
+
+        <!-- ============ 1. PRESSURE COOKER ============ -->
+        <section class="tool" id="pressure-cooker" style="--sec: var(--c-pressure)">
+            <div class="tool-head">
+                <div class="tool-icon">🍲</div>
+                <div>
+                    <h2>Pressure Cooker</h2>
+                    <p>Dal, beans and tough meat in a fraction of the time.</p>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header"><h3>Why it's faster</h3><span class="tag">Physics</span></div>
+                    <div class="card-body">
+                        <p>Water in an open pot can't get hotter than 100°C. Once it boils, extra heat just makes more steam. Seal the pot and that steam can't escape, so the pressure inside goes up by about 1 bar (15 psi). At that pressure water doesn't boil until around <strong>120°C</strong>.</p>
+                        <div class="bars">
+                            <div class="bar-row"><span>Open pot</span><div class="bar" style="width: 60%; background: var(--c-knife)">100°C</div></div>
+                            <div class="bar-row"><span>Electric (high)</span><div class="bar" style="width: 80%; background: var(--c-iron)">~115–118°C</div></div>
+                            <div class="bar-row"><span>Stovetop whistle</span><div class="bar" style="width: 100%; background: var(--c-pressure)">~120°C</div></div>
+                        </div>
+                        <p>20 degrees doesn't sound like much, but it roughly cuts cooking time for beans and tough meat to a third. Electric cookers usually run at a slightly lower pressure than stovetop ones, which is why their times are often a bit longer.</p>
+                        <a href="mechanics.html#heat" class="science-link">Science: how heat moves into food →</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Natural vs quick release</h3><span class="tag">Technique</span></div>
+                    <div class="card-body">
+                        <p><strong>Natural release:</strong> turn off the heat and wait until the pressure drops on its own (the weight stops hissing / the float valve drops). Usually 10–20 minutes. The food keeps cooking gently during this time.</p>
+                        <ul>
+                            <li>Use for dal, beans, chickpeas, meat and anything that foams.</li>
+                            <li>Opening fast makes foamy liquid spray out of the vent and can split beans.</li>
+                            <li>Meat stays more tender if the pressure drops slowly.</li>
+                        </ul>
+                        <p style="margin-top: 12px;"><strong>Quick release:</strong> open the vent (electric) or carefully lift the weight with tongs (stovetop) to let steam out straight away.</p>
+                        <ul>
+                            <li>Use for vegetables and anything that overcooks easily.</li>
+                            <li>Some people quick release rice in electric cookers; others prefer 10 minutes natural so it finishes steaming. Follow your cooker's guide.</li>
+                            <li>Keep your face and hands away from the steam.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card wide">
+                    <div class="card-header"><h3>Typical cooking times</h3><span class="tag">High pressure</span></div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Food</th><th>Stovetop whistle cooker</th><th>Electric (Instant Pot style)</th><th>Release</th><th>Notes</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Toor dal</td><td class="num">3–4 whistles (~10–12 min)</td><td class="num">8–10 min</td><td>Natural</td><td>Rinsed, about 3 parts water to 1 dal</td></tr>
+                                    <tr><td>Moong dal (split)</td><td class="num">2–3 whistles (~6–8 min)</td><td class="num">5–6 min</td><td>Natural</td><td>Cooks faster than toor</td></tr>
+                                    <tr><td>Chana / chickpeas (soaked)</td><td class="num">1 whistle, then 15–20 min on low</td><td class="num">15–20 min</td><td>Natural</td><td>Soak 8+ hours. Old chickpeas take longer</td></tr>
+                                    <tr><td>Rajma (soaked)</td><td class="num">1 whistle, then 20–25 min on low</td><td class="num">20–25 min</td><td>Natural</td><td>Soak 8+ hours, drain, use fresh water. See the warning below</td></tr>
+                                    <tr><td>White rice (e.g. sona masoori)</td><td class="num">2–3 whistles</td><td class="num">4–6 min</td><td>Natural 10 min</td><td>About 2 parts water to 1 rice on stovetop, less in electric</td></tr>
+                                    <tr><td>Basmati</td><td class="num">1–2 whistles</td><td class="num">4–5 min</td><td>Natural 10 min</td><td>Soak 20–30 min first. About 1.5 parts water to 1 rice (less in electric)</td></tr>
+                                    <tr><td>Potatoes (whole, medium)</td><td class="num">3–4 whistles</td><td class="num">8–12 min</td><td>Natural or quick</td><td>Halve big ones. Cut pieces take less time</td></tr>
+                                    <tr><td>Chicken curry (bone-in)</td><td class="num">2–3 whistles (~8–10 min)</td><td class="num">8–10 min</td><td>Natural</td><td>Brown the masala first; thighs work best</td></tr>
+                                    <tr><td>Mutton / goat curry (bone-in)</td><td class="num">6–8 whistles (~25–30 min)</td><td class="num">20–30 min</td><td>Natural</td><td>Depends a lot on the age of the animal and size of pieces</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="note">These are starting points, on the conservative side. Times vary by cooker, size, how full it is, and how strong your flame is. A "whistle" is roughly 2–4 minutes on medium-high heat, but it changes from cooker to cooker. If something's undercooked, close it up and give it a few more minutes. You can't undo overcooking.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Safety basics</h3><span class="tag">Read this</span></div>
+                    <div class="card-body">
+                        <div class="dodont">
+                            <div class="do">
+                                <h4>Do</h4>
+                                <ul>
+                                    <li>Add enough thin liquid. Most cookers need at least 250 ml (1 cup) to build steam. Check your manual.</li>
+                                    <li>Fill no more than <strong>2/3</strong> full, and no more than <strong>1/2</strong> for dal, beans and grains, which foam and swell.</li>
+                                    <li>Check the rubber gasket before cooking. Replace it if it's cracked, hard or loose.</li>
+                                    <li>Make sure the vent and whistle are clear (hold the lid up to the light).</li>
+                                    <li>Wait until all pressure is gone before opening.</li>
+                                </ul>
+                            </div>
+                            <div class="dont">
+                                <h4>Don't</h4>
+                                <ul>
+                                    <li>Force the lid open. If it won't turn, there's still pressure inside.</li>
+                                    <li>Cook with just a thick sauce. Thick masala or tomato paste scorches on the bottom (electric cookers show a "burn" warning).</li>
+                                    <li>Put your face over the vent when releasing.</li>
+                                    <li>Use a cooker with a dented lid or a missing safety valve.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Why rajma must be boiled hard</h3><span class="tag">Food safety</span></div>
+                    <div class="card-body">
+                        <div class="warn">
+                            <p>Raw red kidney beans contain a natural toxin called <strong>phytohaemagglutinin</strong>. Even a handful of raw or undercooked beans can cause bad vomiting and diarrhoea within a few hours.</p>
+                        </div>
+                        <p style="margin-top: 14px;">Soaking alone doesn't remove it. It's destroyed by a proper boil: food safety agencies say at least 10 minutes at a full rolling boil (some say 30 to be safe). Cooking at low temperatures, like a slow cooker on low, can actually make it worse.</p>
+                        <p><strong>A pressure cooker takes care of it.</strong> Soaked rajma cooked at full pressure for the times above is well past what's needed. Throw away the soaking water and cook in fresh water.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="#top" class="back-top">↑ Back to top</a>
+        </section>
+
+        <!-- ============ 2. CAST IRON ============ -->
+        <section class="tool" id="cast-iron" style="--sec: var(--c-iron)">
+            <div class="tool-head">
+                <div class="tool-icon">🍳</div>
+                <div>
+                    <h2>Cast Iron &amp; Pans</h2>
+                    <p>Heavy pans hold heat, which is what you want for searing.</p>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header"><h3>Seasoning</h3><span class="tag">Care</span></div>
+                    <div class="card-body">
+                        <p>Seasoning isn't just oil sitting on the pan. When a thin layer of oil is heated past its smoke point, it <strong>polymerises</strong>: the fat molecules link up into a hard, slick coating bonded to the iron. That's what makes it non-stick and stops rust.</p>
+                        <div class="data-readout">
+                            &gt; Wipe on a very thin coat of oil, then wipe it off as if you made a mistake<br>
+                            &gt; Bake upside down at 230–250°C for 1 hour<br>
+                            &gt; Let it cool in the oven. Repeat 2–3 times for a new or stripped pan
+                        </div>
+                        <p style="margin-top: 14px;">Too much oil gives a sticky, gummy finish. Thin layers work better. Everyday cooking with oil keeps building it up.</p>
+                        <a href="mechanics.html#fats" class="science-link">Science: fats and oils →</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Cleaning</h3><span class="tag">Care</span></div>
+                    <div class="card-body">
+                        <div class="dodont">
+                            <div class="do">
+                                <h4>Do</h4>
+                                <ul>
+                                    <li>Clean it while warm with hot water and a brush.</li>
+                                    <li>Use a little dish soap if needed. It won't hurt a well-seasoned pan.</li>
+                                    <li>Scrub stuck bits with coarse salt and a splash of oil.</li>
+                                    <li>Dry it on the stove, then rub in a few drops of oil.</li>
+                                </ul>
+                            </div>
+                            <div class="dont">
+                                <h4>Don't</h4>
+                                <ul>
+                                    <li>Leave it soaking in the sink.</li>
+                                    <li>Put it in the dishwasher.</li>
+                                    <li>Simmer tomato or tamarind in it for a long time, especially in a newer pan. Acid eats the seasoning.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="note">Rust spots? Scrub them off with steel wool, wash, dry and re-season. The pan is fine.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>The water drop test</h3><span class="tag">Is it hot?</span></div>
+                    <div class="card-body">
+                        <p>Heat an empty cast iron or steel pan, then flick in a few drops of water.</p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>What the drops do</th><th>What it means</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Sit there, maybe steam slowly</td><td>Too cold. Wait.</td></tr>
+                                    <tr><td>Sizzle and vanish in a second or two</td><td>Getting there. Fine for gentle sautéing.</td></tr>
+                                    <tr><td>Form little balls that skitter around</td><td><strong>Ready to sear.</strong> Add oil, then the food.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="note">The skittering happens because the pan is so hot that the bottom of the drop turns to steam instantly and the drop floats on it. Don't do this with non-stick pans; they shouldn't be heated empty on high.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Don't crowd the pan</h3><span class="tag">Browning</span></div>
+                    <div class="card-body">
+                        <p>Pile too much meat or veg into a pan and two things happen: the pan cools down, and the moisture coming out of the food has nowhere to go. The food ends up sitting in its own liquid, stuck at about 100°C. It steams and turns grey instead of browning.</p>
+                        <p>Browning needs a dry surface at roughly 140°C or more.</p>
+                        <ul>
+                            <li>Leave a gap between pieces, about a finger's width.</li>
+                            <li>Cook in batches. It's faster overall than waiting for a crowded pan to dry out.</li>
+                            <li>Pat meat dry before it goes in.</li>
+                            <li>Leave it alone for the first few minutes. It'll release from the pan when it's browned.</li>
+                        </ul>
+                        <a href="mechanics.html#maillard" class="science-link">Science: the Maillard reaction →</a>
+                    </div>
+                </div>
+            </div>
+            <a href="#top" class="back-top">↑ Back to top</a>
+        </section>
+
+        <!-- ============ 3. KNIFE BASICS ============ -->
+        <section class="tool" id="knife-basics" style="--sec: var(--c-knife)">
+            <div class="tool-head">
+                <div class="tool-icon">🔪</div>
+                <div>
+                    <h2>Knife Basics</h2>
+                    <p>A sharp knife and even pieces make everything else easier.</p>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card wide">
+                    <div class="card-header"><h3>Common cuts</h3><span class="tag">Rough sizes</span></div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Cut</th><th>Size</th><th>Good for</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Mince</td><td class="num">As fine as you can</td><td>Garlic, ginger, green chilli</td></tr>
+                                    <tr><td>Brunoise (fine dice)</td><td class="num">~3 mm cubes</td><td>Onion or carrot that should melt into a sauce, garnishes</td></tr>
+                                    <tr><td>Small dice</td><td class="num">~6 mm cubes</td><td>Onions for curry bases, salsa, fried rice</td></tr>
+                                    <tr><td>Medium dice</td><td class="num">~12 mm cubes</td><td>Soups, stews, potato sabzi</td></tr>
+                                    <tr><td>Large dice / chunks</td><td class="num">~2 cm</td><td>Roasting veg, long braises</td></tr>
+                                    <tr><td>Julienne</td><td class="num">~3 mm × 3 mm × 5 cm</td><td>Stir-fries, slaws, ginger garnish</td></tr>
+                                    <tr><td>Batonnet</td><td class="num">~6 mm × 6 mm × 5–6 cm</td><td>Fries, crudités</td></tr>
+                                    <tr><td>Chiffonade</td><td class="num">Thin ribbons</td><td>Basil, mint, spinach: stack the leaves, roll, slice across</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="note">Nobody's measuring. The point is that pieces in the same pan are about the same size.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Why even pieces matter</h3><span class="tag">Cooking</span></div>
+                    <div class="card-body">
+                        <p>Heat moves into food from the outside. A 2 cm piece of potato takes far longer to cook through than a 1 cm piece, not just twice as long. Mix sizes in one pan and the small bits burn or go mushy while the big ones are still raw in the middle.</p>
+                        <p>If you need to cook things of different sizes together, add the bigger or harder ones first.</p>
+                        <a href="mechanics.html#heat" class="science-link">Science: heat transfer →</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Grip and sharpness</h3><span class="tag">Safety</span></div>
+                    <div class="card-body">
+                        <div class="dodont">
+                            <div class="do">
+                                <h4>Do</h4>
+                                <ul>
+                                    <li>Use the <strong>claw grip</strong>: curl your fingertips under, knuckles forward, and let the side of the blade rest against your knuckles.</li>
+                                    <li>Keep the knife sharp. A sharp knife goes where you aim it; a dull one slips.</li>
+                                    <li>Hone it often, sharpen it a few times a year.</li>
+                                    <li>Put a damp cloth under the board so it doesn't slide.</li>
+                                </ul>
+                            </div>
+                            <div class="dont">
+                                <h4>Don't</h4>
+                                <ul>
+                                    <li>Hold food with flat, outstretched fingers.</li>
+                                    <li>Scrape food off the board with the sharp edge. Flip the knife over.</li>
+                                    <li>Try to catch a falling knife.</li>
+                                    <li>Leave knives in a sink full of water.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="note">Quick sharpness check: a sharp knife slices a tomato with no pressure. If it squashes the tomato first, it's time.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="#top" class="back-top">↑ Back to top</a>
+        </section>
+
+        <!-- ============ 4. RESTING MEAT ============ -->
+        <section class="tool" id="resting-meat" style="--sec: var(--c-rest)">
+            <div class="tool-head">
+                <div class="tool-icon">🌡️</div>
+                <div>
+                    <h2>Resting Meat &amp; Carryover Cooking</h2>
+                    <p>Meat keeps cooking after it leaves the heat.</p>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header"><h3>Carryover cooking</h3><span class="tag">Heat</span></div>
+                    <div class="card-body">
+                        <p>When you take meat off the heat, the outside is much hotter than the centre. That heat keeps moving inwards, so the internal temperature keeps rising for a few minutes.</p>
+                        <div class="data-readout">
+                            &gt; Steaks, chops, chicken pieces: rises ~2–4°C<br>
+                            &gt; Whole chicken, big roasts: rises ~5–8°C<br>
+                            &gt; Bigger, hotter oven = more carryover
+                        </div>
+                        <p style="margin-top: 14px;">So take it off the heat a few degrees before your target. Use a probe thermometer in the thickest part, away from bone.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Why rest it, and for how long</h3><span class="tag">Juices</span></div>
+                    <div class="card-body">
+                        <p>Right off the heat, the muscle fibres are tight and the juices are thin and hot. Cut straight away and more of them run out on the board. A short rest lets the meat finish cooking evenly and lose less juice when sliced.</p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Meat</th><th>Rest</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Steak, chops, chicken breast</td><td class="num">5 min</td></tr>
+                                    <tr><td>Whole roast chicken</td><td class="num">10–15 min</td></tr>
+                                    <tr><td>Leg of lamb, large roast</td><td class="num">15–30 min</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="note">Rest it loosely covered with foil, not wrapped tight, or the crust goes soft.</p>
+                        <a href="mechanics.html#proteins" class="science-link">Science: what heat does to proteins →</a>
+                    </div>
+                </div>
+
+                <div class="card wide">
+                    <div class="card-header"><h3>Safe internal temperatures</h3><span class="tag">Food safety</span></div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Food</th><th>Minimum internal temp</th><th>Notes</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Chicken and other poultry (whole, pieces, minced)</td><td class="num">74°C (165°F)</td><td>Check the thickest part of the thigh and breast</td></tr>
+                                    <tr><td>Minced / ground beef, lamb, pork</td><td class="num">71°C (160°F)</td><td>Mincing spreads surface bacteria all the way through, so cook keema and burgers through</td></tr>
+                                    <tr><td>Whole cuts of beef, lamb, pork (steaks, chops, roasts)</td><td class="num">63°C (145°F) + 3 min rest</td><td>Bacteria are mostly on the surface, which gets far hotter than this</td></tr>
+                                    <tr><td>Fish</td><td class="num">63°C (145°F)</td><td>Or until the flesh is opaque and flakes easily</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="note">These are the standard US food safety guidelines (USDA / FDA). Many cooks take whole cuts of beef and lamb lower for rare or medium-rare; that's a personal choice, but don't do it with minced meat or poultry.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="#top" class="back-top">↑ Back to top</a>
+        </section>
+
+        <!-- ============ 5. QUICK FIXES ============ -->
+        <section class="tool" id="quick-fixes" style="--sec: var(--c-fix)">
+            <div class="tool-head">
+                <div class="tool-icon">🩹</div>
+                <div>
+                    <h2>Quick Fixes</h2>
+                    <p>Most mistakes can be rescued, or at least improved.</p>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card fix-card">
+                    <div class="card-header"><h3><span class="emoji">🧂</span> Too salty</h3></div>
+                    <div class="card-body">
+                        <ol class="steps">
+                            <li>Dilute it. Add more of the unsalted base: water, stock, tomato, coconut milk, or more of the main ingredient (extra dal, veg, rice).</li>
+                            <li>Make a bigger batch if you can and adjust everything else to match.</li>
+                            <li>A squeeze of lemon or a little cream can make it taste less salty, but it doesn't remove salt.</li>
+                        </ol>
+                        <p class="note">The "drop in a potato" trick mostly just soaks up liquid; it barely changes how salty the dish is.</p>
+                        <a href="mechanics.html#salt" class="science-link">Science: salt →</a>
+                    </div>
+                </div>
+
+                <div class="card fix-card">
+                    <div class="card-header"><h3><span class="emoji">🌶️</span> Too spicy</h3></div>
+                    <div class="card-body">
+                        <ol class="steps">
+                            <li>Stir in something fatty or dairy: yogurt, cream, coconut milk, ghee, ground cashews. The heat in chillies (capsaicin) dissolves in fat, not water.</li>
+                            <li>Add more of the base to dilute it.</li>
+                            <li>A pinch of sugar or a squeeze of lemon helps balance it.</li>
+                            <li>Serve with plain rice, raita or bread.</li>
+                        </ol>
+                        <a href="mechanics.html#fats" class="science-link">Science: fats →</a>
+                    </div>
+                </div>
+
+                <div class="card fix-card">
+                    <div class="card-header"><h3><span class="emoji">🍋</span> Too sour</h3></div>
+                    <div class="card-body">
+                        <ol class="steps">
+                            <li>Add a pinch of sugar or jaggery, taste, repeat if needed.</li>
+                            <li>Add fat or dairy: butter, cream, coconut milk.</li>
+                            <li>Dilute with more base.</li>
+                            <li>For tomato sauces that are too sharp, a tiny pinch of baking soda (around 1/8 tsp) neutralises some acid. Too much tastes soapy.</li>
+                        </ol>
+                        <a href="mechanics.html#acids" class="science-link">Science: acids →</a>
+                    </div>
+                </div>
+
+                <div class="card fix-card">
+                    <div class="card-header"><h3><span class="emoji">🥣</span> Broken sauce</h3></div>
+                    <div class="card-body">
+                        <p>The sauce has split into grease and liquid (hollandaise, mayo, butter sauce, a creamy curry).</p>
+                        <ol class="steps">
+                            <li>Take it off the heat right away. Overheating is the usual cause.</li>
+                            <li>For butter sauces: whisk in a spoon of warm water, a little at a time.</li>
+                            <li>For egg-based sauces: put a fresh yolk in a clean bowl and whisk the broken sauce into it drop by drop, then faster once it thickens.</li>
+                            <li>For curries that split after adding yogurt or cream: lower the heat, whisk hard, and next time temper the dairy first or add it off the heat.</li>
+                        </ol>
+                        <a href="mechanics.html#emulsification" class="science-link">Science: emulsification →</a>
+                    </div>
+                </div>
+
+                <div class="card fix-card">
+                    <div class="card-header"><h3><span class="emoji">🔥</span> Burnt on the bottom</h3></div>
+                    <div class="card-body">
+                        <ol class="steps">
+                            <li><strong>Stop stirring and don't scrape.</strong> The burnt layer stays on the bottom unless you mix it in.</li>
+                            <li>Take the pot off the heat.</li>
+                            <li>Ladle the top part into a clean pot without disturbing the bottom. Leave a bit behind rather than risk it.</li>
+                            <li>Taste. If there's a slight smoky taste, a little cream, yogurt or lemon can help mask it.</li>
+                        </ol>
+                        <p class="note">Soak the burnt pot with water and a spoon of baking soda, bring it to a simmer, and the layer lifts off much more easily.</p>
+                    </div>
+                </div>
+
+                <div class="card fix-card">
+                    <div class="card-header"><h3><span class="emoji">😐</span> Bland</h3></div>
+                    <div class="card-body">
+                        <ol class="steps">
+                            <li><strong>Salt first.</strong> Add a pinch, stir, taste. Most "bland" food is just under-salted.</li>
+                            <li><strong>Then acid.</strong> Lemon, lime, vinegar, tamarind or amchur. It makes the other flavours stand out.</li>
+                            <li>Still flat? Finish with a tadka: spices fried in hot ghee or oil, poured on top.</li>
+                            <li>Fresh herbs (coriander, mint) at the end help too.</li>
+                        </ol>
+                        <a href="mechanics.html#salt" class="science-link">Science: salt →</a>
+                        <a href="mechanics.html#blooming" class="science-link">Science: blooming spices →</a>
+                    </div>
+                </div>
+            </div>
+            <a href="#top" class="back-top">↑ Back to top</a>
+        </section>
+    </main>
+
+    <footer><p>The Kitchen Lab</p></footer>
+
+    <script>
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Highlight the section currently on screen in the table of contents
+        const tocLinks = document.querySelectorAll('.toc a');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    tocLinks.forEach(link => {
+                        const isActive = link.getAttribute('href') === '#' + entry.target.id;
+                        link.classList.toggle('active', isActive);
+                        // on narrow screens, slide the TOC sideways so the active pill is visible
+                        if (isActive) link.parentElement.scrollTo({ left: link.offsetLeft - 20, behavior: 'smooth' });
+                    });
+                }
+            });
+        }, { rootMargin: '-30% 0px -60% 0px' });
+        document.querySelectorAll('section.tool').forEach(section => observer.observe(section));
+    </script>
+</body>
+</html>

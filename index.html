@@ -34,8 +34,8 @@
         }
 
         :root {
-            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
         }
 
         body {
@@ -236,15 +236,16 @@
         <div class="header-left">
             <a href="#" class="logo">
                 <span class="logo-icon">⚗️</span>
-                The_Kitchen_Lab
+                The Kitchen Lab
             </a>
         </div>
         <div class="header-right">
             <nav>
-                <a href="#matrix">[Flavor_Matrix]</a>
-                <a href="#mechanics">[Mechanics]</a>
-                <a href="#elements">[Elements]</a>
-                <a href="#formulas">[Formulas]</a>
+                <a href="flavor-matrix.html">Flavor Matrix</a>
+                <a href="mechanics.html">Mechanics</a>
+                <a href="elements.html">Elements</a>
+                <a href="formulas.html">Formulas</a>
+                <a href="tools.html">Tools</a>
             </nav>
             <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme">
                 <span class="icon-sun">☀️</span>
@@ -254,9 +255,9 @@
     </header>
 
     <section class="hero">
-        <h2>Understand the chemistry.<br>Master the mechanisms.<br>Eyeball the rest.</h2>
-        <p>A data-driven approach to culinary intuition.<br>Leave the measuring spoons behind and learn the science of how food actually works.</p>
-        <a href="flavor-matrix.html" class="btn">Initialize Flavor Matrix</a>
+        <h1>Understand the chemistry.<br>Master the mechanisms.<br>Eyeball the rest.</h1>
+        <p>Recipes, spices that go well together, and the food science behind both.<br>Once you know why a step works, you can stop measuring everything.</p>
+        <a href="flavor-matrix.html" class="btn">Open the Flavor Matrix</a>
     </section>
 
     <div class="dashboard">
@@ -264,34 +265,42 @@
         <a href="mechanics.html" class="module-card">
             <div class="module-icon">ΔT</div>
             <h2 class="module-title">Kitchen Mechanics</h2>
-            <p class="module-desc">The physics of cooking. Thermodynamics, heat transfer methods, and phase changes from raw to roasted.</p>
+            <p class="module-desc">What heat, fat, salt and acid do to food: browning, caramelization, smoke points, blooming spices, proteins, starch and heat transfer.</p>
             <div class="module-meta">
-                <span>STATUS: Pending</span>
-                <span>PHYSICS</span>
+                <span>10 topics</span>
+                <span>Science</span>
             </div>
         </a>
         <a href="elements.html" class="module-card">
             <div class="module-icon">pH</div>
             <h2 class="module-title">The Elements</h2>
-            <p class="module-desc">A chemical taxonomy of pantry ingredients. Solvents, catalysts, acids, bases, and aromatic compounds.</p>
+            <p class="module-desc">Pantry ingredients grouped by what they do in a dish: fats and water as carriers, acids, salt, and aromatics.</p>
             <div class="module-meta">
-                <span>STATUS: Pending</span>
-                <span>CHEMISTRY</span>
+                <span>In progress</span>
+                <span>Ingredients</span>
             </div>
         </a>
         <a href="formulas.html" class="module-card">
             <div class="module-icon">ƒ(x)</div>
             <h2 class="module-title">"Eyeball It" Formulas</h2>
-            <p class="module-desc">Scalable ratios, flowcharts, and sensory checkpoints for intuition-based cooking without rigid recipes.</p>
+            <p class="module-desc">The recipes, plus basic ratios you can scale up or down, and what to look, feel and taste for along the way.</p>
             <div class="module-meta">
-                <span>STATUS: Pending</span>
-                <span>APPLIED_SCI</span>
+                <span>In progress</span>
+                <span>Recipes</span>
+            </div>
+        <a href="tools.html" class="module-card">
+            <div class="module-icon">🍳</div>
+            <h2 class="module-title">Tools &amp; Techniques</h2>
+            <p class="module-desc">Practical tips: pressure cooker times, cast iron, knife cuts, resting meat, and quick fixes when a dish goes wrong.</p>
+            <div class="module-meta">
+                <span>5 sections</span>
+                <span>Practical</span>
             </div>
         </a>
     </div>
 
     <footer>
-        <p>SYS.VERSION: 1.0.0 | Developed with Gemini</p>
+        <p>The Kitchen Lab</p>
     </footer>
 
     <script>

@@ -12,7 +12,7 @@
         /* Base Variables - Same as above */
         :root[data-theme="dark"] { --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; --heading-color: #ffffff; --text-muted: #8b949e; --accent-primary: #ff7b72; --accent-secondary: #58a6ff; --border-color: #30363d; }
         :root[data-theme="light"] { --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; --heading-color: #1f2328; --text-muted: #57606a; --accent-primary: #cf222e; --accent-secondary: #0969da; --border-color: #d0d7de; }
-        :root { --font-main: 'Segoe UI', system-ui, sans-serif; --font-mono: 'SFMono-Regular', Consolas, monospace; }
+        :root { --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif; --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
         body { font-family: var(--font-main); background: var(--bg-color); color: var(--text-main); margin: 0; display: flex; flex-direction: column; min-height: 100vh; transition: background 0.3s, color 0.3s; }
         header { border-bottom: 1px solid var(--border-color); background: var(--panel-bg); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; }
         .header-left, .header-right { display: flex; align-items: center; gap: 20px; }
@@ -61,8 +61,8 @@
 <body>
     <header>
         <div class="header-left">
-            <a href="index.html" class="logo"><span>⚗️</span> The_Kitchen_Lab</a>
-            <a href="index.html" class="nav-link">[ ← Dashboard ]</a>
+            <a href="index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="index.html" class="nav-link">← Home</a>
         </div>
         <div class="header-right">
             <button id="theme-toggle" class="theme-switch"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
@@ -71,7 +71,7 @@
 
     <main>
         <div class="page-header">
-            <h1>[The_Elements]</h1>
+            <h1>The Elements</h1>
             <p>Taxonomy of ingredients categorized by chemical function.</p>
         </div>
 
@@ -118,7 +118,7 @@
         </div>
     </main>
 
-    <footer><p>SYS.VERSION: 1.0.0 | The Kitchen Lab</p></footer>
+    <footer><p>The Kitchen Lab</p></footer>
 
     <script>
         document.getElementById('theme-toggle').addEventListener('click', () => {

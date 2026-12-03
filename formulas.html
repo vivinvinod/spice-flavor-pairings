@@ -12,7 +12,7 @@
         /* Base Variables */
         :root[data-theme="dark"] { --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; --heading-color: #ffffff; --text-muted: #8b949e; --accent-primary: #ff7b72; --accent-secondary: #58a6ff; --border-color: #30363d; }
         :root[data-theme="light"] { --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; --heading-color: #1f2328; --text-muted: #57606a; --accent-primary: #cf222e; --accent-secondary: #0969da; --border-color: #d0d7de; }
-        :root { --font-main: 'Segoe UI', system-ui, sans-serif; --font-mono: 'SFMono-Regular', Consolas, monospace; }
+        :root { --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif; --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
         body { font-family: var(--font-main); background: var(--bg-color); color: var(--text-main); margin: 0; display: flex; flex-direction: column; min-height: 100vh; transition: background 0.3s, color 0.3s; }
         header { border-bottom: 1px solid var(--border-color); background: var(--panel-bg); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; }
         .header-left, .header-right { display: flex; align-items: center; gap: 20px; }
@@ -114,8 +114,8 @@
 <body>
     <header>
         <div class="header-left">
-            <a href="index.html" class="logo"><span>⚗️</span> The_Kitchen_Lab</a>
-            <a href="index.html" class="nav-link">[ ← Dashboard ]</a>
+            <a href="index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="index.html" class="nav-link">← Home</a>
         </div>
         <div class="header-right">
             <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
@@ -124,7 +124,7 @@
 
     <main>
         <div class="page-header">
-            <h1>[Eyeball_It_Formulas]</h1>
+            <h1>"Eyeball It" Formulas</h1>
             <p>Scalable ratios and sensory checkpoints. Just wing it.</p>
         </div>
 
@@ -133,7 +133,7 @@
         
         <div class="formula-card">
             <h2>The Universal Vinaigrette</h2>
-            <p style="color: var(--text-muted); margin-bottom: 25px;">A stable emulsion of liquid fat and acidic water. Scales from a single serving to a gallon jug.</p>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Oil and something sour, whisked until they hold together. The ratio works the same for one salad or a big jar.</p>
             
             <div class="ratio-container">
                 <div class="ratio-title">The Ratio: 3 to 1</div>
@@ -144,7 +144,7 @@
             </div>
             
             <div class="ratio-container" style="margin-top: 15px;">
-                <p style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-primary);">+ CATALYST: 1 part Emulsifier (Mustard, Honey, or Egg Yolk)</p>
+                <p style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-primary);">+ EMULSIFIER: a spoonful of mustard or an egg yolk (honey doesn't emulsify, but it thickens and helps it hold)</p>
             </div>
 
             <div class="sensory-grid">
@@ -158,7 +158,7 @@
                 </div>
                 <div class="sense-box">
                     <h4>Taste Check</h4>
-                    <p>It should taste overly aggressive and acidic on a spoon. It will mellow significantly once dispersed over greens/salads.</p>
+                    <p>On its own from a spoon it should taste too sharp. Once it is spread over the leaves it tastes much milder.</p>
                 </div>
             </div>
         </div>
@@ -170,11 +170,11 @@
             <!-- Biryani Card -->
             <a href="recipes/biriyani.html" class="recipe-card">
                 <h3>Chicken Biryani</h3>
-                <p>A full visual assembly Gantt chart detailing the mechanics of marination, tempering, and Maillard browning.</p>
-                
+                <p>Marinated bone-in chicken, par-cooked basmati and fried onions, layered and finished slowly in the oven. Includes a flavor network of the spices used.</p>
+
             </a>
-            
-            <!-- Placeholder for future recipes -->
+
+            <!-- Crème Brûlée Card -->
             <a href="recipes/cremebrulee.html" class="recipe-card">
                 <h3>Crème Brûlée</h3>
                 <p>How to make a fairly good French dessert that serves 3.</p>
@@ -183,7 +183,7 @@
         </div>
     </main>
 
-    <footer><p>SYS.VERSION: 1.0.0 | The Kitchen Lab</p></footer>
+    <footer><p>The Kitchen Lab</p></footer>
 
     <script>
         document.getElementById('theme-toggle').addEventListener('click', () => {

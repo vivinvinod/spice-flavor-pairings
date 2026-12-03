@@ -26,8 +26,8 @@
             --box-highlight: rgba(9, 105, 218, 0.05);
         }
         :root {
-            --font-main: 'Segoe UI', system-ui, sans-serif;
-            --font-mono: 'SFMono-Regular', Consolas, monospace;
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
         }
 
         body {
@@ -88,6 +88,9 @@
         /* Mechanics Box */
         .mechanics-box { background: var(--box-highlight); border: 1px solid var(--accent-secondary); border-radius: 6px; padding: 20px; }
         .chem-type { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-primary); margin-bottom: 10px; display: inline-block; font-weight: bold; letter-spacing: 0.5px;}
+        .mech-links { margin: 14px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+        .mech-links a { color: var(--accent-secondary); text-decoration: none; font-weight: bold; margin-right: 12px; white-space: nowrap; }
+        .mech-links a:hover { text-decoration: underline; }
         .chem-notes { color: var(--text-main); line-height: 1.6; font-size: 0.95rem; margin: 0;}
 
         @media (max-width: 1100px) {
@@ -100,8 +103,8 @@
 
     <header>
         <div class="header-left">
-            <a href="../index.html" class="logo"><span>⚗️</span> The_Kitchen_Lab</a>
-            <a href="../formulas.html" class="nav-link">[ ← Back to Formulas ]</a>
+            <a href="../index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="../formulas.html" class="nav-link">← Back to Formulas</a>
         </div>
         <div class="header-right">
             <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
@@ -129,7 +132,7 @@
                 <div class="action portion">Pour into ramekins.<br>Place in water bath.</div>
                 <div class="action bake">Bake 180°C (top heat) for ~45 mins.<br>Check browning.<br>Turn off & rest 20 mins.</div>
                 <div class="action chill">Cool down.<br>Refrigerate to set.</div>
-                <div class="action torch">Dust with sugar.<br>Flambé for caramel crust.</div>
+                <div class="action torch">Dust with sugar.<br>Torch to a caramel crust.</div>
             </div>
         </div>
 
@@ -137,7 +140,7 @@
         <div class="side-panel">
             <h3 class="panel-title">Process Mechanics</h3>
             <div class="mechanics-box" id="process-content">
-                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Select an ingredient block from the protocol chart to understand the physics and chemistry of its preparation.</p>
+                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Click an ingredient in the chart to read what happens to it while it cooks.</p>
             </div>
         </div>
 
@@ -153,29 +156,38 @@
 
         // Chemistry Database for the Crème Brûlée
         const processData = {
-            'cream': { 
+            'cream': { mech: ["emulsification"], 
                 title: 'Heavy Cream & Vanilla Infusion', 
-                type: 'FAT EMULSION & THERMAL EXTRACTION', 
-                notes: 'Heavy cream provides the butterfat necessary for a rich, luxurious mouthfeel. Heating it acts as a thermal solvent to efficiently extract both fat-soluble and water-soluble aromatic compounds from the vanilla pod. Cooling it afterward is crucial to prevent the hot cream from instantly cooking the egg yolks (scrambling them) upon contact.' 
+                type: 'FAT EMULSION · INFUSION',
+                notes: 'The butterfat in the cream is what gives the custard its body. Vanilla flavor (vanillin plus a long list of smaller compounds) dissolves partly in fat and partly in water, and warm cream pulls it out of the pod much faster than cold cream. The sugar dissolves at the same time. Let the cream cool before adding the yolks. Hot cream poured onto yolks will cook them into lumps.'
             },
-            'eggs': { 
+            'eggs': { mech: ["proteins"], 
                 title: 'Egg Yolks', 
                 type: 'PROTEIN COAGULATION', 
-                notes: 'Egg yolks contain a complex network of folded proteins. When gently heated, these proteins begin to unfold (denature) and bond with each other, forming a microscopic 3D mesh that traps the cream. This turns a liquid into a delicate, semi-solid custard gel.' 
+                notes: 'Yolk proteins are folded up tight when raw. From about 65–70°C they start to unfold and link up into a loose net that holds the cream in place, which is how the liquid sets into a soft custard. Above about 85°C the net tightens and squeezes the liquid out, and you get grainy, scrambled bits.'
             },
-            'bain-marie': { 
+            'bain-marie': { mech: ["heat"], 
                 title: 'The Bain-Marie (Water Bath)', 
                 type: 'THERMAL BUFFERING', 
-                notes: 'Because water cannot exceed 100°C (212°F) under normal atmospheric pressure, submerging the ramekins in boiling water creates an absolute temperature limit around the custard. This gentle, radiant heat prevents the outer edges of the egg proteins from over-coagulating, curdling, or cracking before the center sets.' 
+                notes: 'Water cannot get hotter than 100°C at normal pressure, so the sides of the ramekins sitting in it never get hotter than that, even in a 180°C oven. That stops the edges of the custard from overcooking and curdling while the middle catches up.'
             },
-            'caramel': { 
-                title: 'Caramelization (Flambé)', 
-                type: 'PYROLYSIS & THERMAL DECOMPOSITION', 
-                notes: 'Exposing pure sucrose to the intense, direct heat of a blowtorch forces it past its melting point. The sugar rapidly decomposes (pyrolysis) into hundreds of entirely new, complex, bittersweet chemical compounds. As it cools, it hardens into an amorphous solid (glass), providing the signature textural contrast.' 
+            'caramel': { mech: ["caramelization"], 
+                title: 'Torched Sugar Crust',
+                type: 'CARAMELIZATION · SUGAR GLASS',
+                notes: 'Sugar melts at around 185°C and starts to brown soon after. A blowtorch gets the surface that hot in a few seconds, before the custard underneath has time to warm up much. As it browns, the sucrose breaks down into hundreds of new compounds, some sweet and some bitter. When it cools it sets into a thin layer of glass that you crack with the spoon.'
             }
         };
 
         // Render Inspector Panel
+
+        // Links from each ingredient to the matching card on the Kitchen Mechanics page
+        const mechNames = {"maillard": "The Maillard Reaction", "caramelization": "Caramelization", "fats": "Fats & Smoke Points", "blooming": "Blooming Spices", "emulsification": "Emulsification", "proteins": "Protein Denaturation", "starch": "Starch Gelatinization", "salt": "Salt & Brining", "acids": "Acids", "heat": "Heat Transfer"};
+        function mechLinks(ids) {
+            if (!ids || !ids.length) return '';
+            return '<p class="mech-links">Science behind it: ' + ids.map(id =>
+                `<a href="../mechanics.html#${id}">${mechNames[id]} →</a>`).join(' ') + '</p>';
+        }
+
         function inspectProcess(key) {
             const data = processData[key];
             const panel = document.getElementById('process-content');
@@ -187,6 +199,7 @@
                         <h3 style="color: var(--heading-color); margin-top: 0; margin-bottom: 8px; font-size: 1.4rem;">${data.title}</h3>
                         <span class="chem-type">${data.type}</span>
                         <p class="chem-notes">${data.notes}</p>
+                        ${mechLinks(data.mech)}
                     `;
                     panel.style.opacity = 1;
                     panel.style.transition = 'opacity 0.2s ease-in';
