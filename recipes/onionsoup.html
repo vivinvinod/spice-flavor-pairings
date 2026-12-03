@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eyeball It: French Onion Soup | The Kitchen Lab</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <style>
+        /* Theme Variables */
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; 
+            --heading-color: #ffffff; --text-muted: #8b949e; 
+            --accent-primary: #ff7b72; --accent-secondary: #58a6ff; 
+            --border-color: #30363d; --hover-bg: rgba(255, 123, 114, 0.1);
+            --box-highlight: rgba(88, 166, 255, 0.05);
+        }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; 
+            --heading-color: #1f2328; --text-muted: #57606a; 
+            --accent-primary: #cf222e; --accent-secondary: #0969da; 
+            --border-color: #d0d7de; --hover-bg: rgba(207, 34, 46, 0.05);
+            --box-highlight: rgba(9, 105, 218, 0.05);
+        }
+        :root {
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main); background: var(--bg-color); color: var(--text-main);
+            margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border-color); background: var(--panel-bg);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
+        .logo span { color: var(--accent-primary); }
+        .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+        .theme-switch { background: none; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; padding: 5px 10px; color: var(--text-main); }
+        [data-theme="dark"] .icon-moon { display: none; } [data-theme="light"] .icon-sun { display: none; }
+
+        /* Main Layout */
+        #content-area {
+            flex: 1; overflow-y: auto; padding: 20px 40px; box-sizing: border-box; 
+            display: flex; gap: 30px; align-items: flex-start;
+        }
+
+        /* Panels */
+        .main-panel { flex: 3; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-width: 0; overflow-x: auto; }
+        .side-panel { flex: 1; min-width: 320px; max-width: 450px; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        h2.title { color: var(--heading-color); margin-top: 0; margin-bottom: 20px; font-family: var(--font-mono); border-bottom: 1px dashed var(--border-color); padding-bottom: 10px; }
+        h3.panel-title { color: var(--accent-secondary); font-family: var(--font-mono); margin-top: 0; text-transform: uppercase; font-size: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px;}
+
+        /* Gantt Chart */
+        .recipe-grid { 
+            display: grid; 
+            grid-template-columns: 280px 190px 140px 160px 190px; 
+            grid-auto-rows: minmax(50px, auto); 
+            gap: 2px; 
+            background: var(--border-color); 
+            border: 2px solid var(--border-color); 
+            border-radius: 4px; 
+            min-width: 900px;
+        }
+        .recipe-grid > div { background: var(--panel-bg); padding: 12px; font-size: 0.85rem; display: flex; align-items: center; line-height: 1.4; }
+        .step-top { grid-column: 1 / -1; justify-content: center; font-weight: 600; text-align: center; color: var(--heading-color); background: rgba(88, 166, 255, 0.05) !important; }
+        .action { justify-content: center; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem !important; }
+        .clickable { cursor: pointer; border-left: 4px solid var(--accent-primary); transition: background 0.2s, padding-left 0.2s; font-weight: 500; }
+        .clickable:hover { background: var(--hover-bg) !important; padding-left: 16px; }
+
+        /* Mechanics Box */
+        .mechanics-box { background: var(--box-highlight); border: 1px solid var(--accent-secondary); border-radius: 6px; padding: 20px; }
+        .chem-type { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-primary); margin-bottom: 10px; display: inline-block; font-weight: bold; letter-spacing: 0.5px;}
+        .mech-links { margin: 14px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+        .mech-links a { color: var(--accent-secondary); text-decoration: none; font-weight: bold; margin-right: 12px; white-space: nowrap; }
+        .mech-links a:hover { text-decoration: underline; }
+        .recipe-intro { color: var(--text-muted); margin: -8px 0 18px; font-size: 0.95rem; line-height: 1.5; }
+        .chem-notes { color: var(--text-main); line-height: 1.6; font-size: 0.95rem; margin: 0;}
+
+        @media (max-width: 1100px) {
+            #content-area { flex-direction: column; }
+            .side-panel { max-width: 100%; width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="../index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="../formulas.html" class="nav-link">← Back to Formulas</a>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+        </div>
+    </header>
+
+    <div id="content-area">
+        
+        <!-- LEFT: MAIN RECIPE PANEL -->
+        <div class="main-panel">
+            <h2 class="title">Eyeball It: French Onion Soup</h2>
+            <p class="recipe-intro">A kilo of onions cooked down slowly until dark brown, simmered in stock, and topped with toast and melted Gruyère. Serves 4.</p>
+            <div class="recipe-grid">
+                <div class="step-top" style="grid-row: 1;">Slice the onions thinly from root to tip (pole to pole). They hold their shape better than rings.</div>
+
+                <div class="clickable" onclick="inspectProcess('onions')" style="grid-row: 2; grid-column: 1;">1 kg yellow onions, 40g butter, 1 tbsp oil, 1 tsp salt</div>
+                <div class="clickable" onclick="inspectProcess('deglaze')" style="grid-row: 3; grid-column: 1;">125ml dry white wine (or 2 tbsp brandy or dry sherry)</div>
+                <div class="clickable" onclick="inspectProcess('stock')" style="grid-row: 4; grid-column: 1;">1.2 L beef stock (or half beef, half chicken), a few thyme sprigs, 1 bay leaf, black pepper</div>
+                <div class="clickable" onclick="inspectProcess('bread')" style="grid-row: 5; grid-column: 1;">4–8 slices of baguette, toasted dry in the oven</div>
+                <div class="clickable" onclick="inspectProcess('cheese')" style="grid-row: 6; grid-column: 1;">150g Gruyère, grated</div>
+
+                <div class="action" style="grid-column: 2; grid-row: 2 / 3;">Covered, medium heat, 15 min to soften.<br>Then uncovered, medium-low, 45–60 min.<br>Stir every few minutes and scrape the bottom.</div>
+                <div class="action" style="grid-column: 3; grid-row: 2 / 4;">When the onions are deep brown and the pot has a brown crust, add the wine and scrape it all up.</div>
+                <div class="action" style="grid-column: 4; grid-row: 2 / 5;">Add stock and herbs.<br>Simmer 20–30 min.<br>Season with salt, pepper and a few drops of vinegar.</div>
+                <div class="action" style="grid-column: 5; grid-row: 2 / 7;">Ladle into oven-safe bowls. Top with toast and cheese.<br>Grill on high 3–5 min until bubbling and browned.</div>
+            </div>
+        </div>
+
+        <!-- RIGHT: PROCESS MECHANICS SIDEBAR -->
+        <div class="side-panel">
+            <h3 class="panel-title">Process Mechanics</h3>
+            <div class="mechanics-box" id="process-content">
+                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Click an ingredient in the chart to read what happens to it while it cooks.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Chemistry Database for the Crème Brûlée
+        const processData = {
+            "onions": { mech: ["caramelization", "maillard", "salt"], title: "Slow-Cooked Onions", type: "CARAMELIZATION \u00b7 MAILLARD", notes: "Onions are mostly water. The first stretch is just getting that water out, and the salt speeds it up by drawing it out of the cells. Once they are fairly dry their sugars start to caramelize and react with their proteins, and they go from golden to a deep brown. There's no shortcut that tastes the same. If they stick, add a splash of water, scrape and carry on." },
+            "deglaze": { mech: ["maillard", "acids"], title: "Deglazing", type: "FOND", notes: "The brown crust on the bottom of the pot (the fond) is concentrated Maillard flavour. Wine dissolves it back into the soup. Some flavour compounds dissolve better in alcohol than in water, and the wine's acid helps balance the sweetness of the onions." },
+            "stock": { mech: ["proteins"], title: "Stock & Herbs", type: "GELATIN \u00b7 BODY", notes: "Good stock has gelatin from the bones, which gives the soup body and makes it coat your lips. Watery stock gives you watery soup. A few drops of vinegar at the end don't make it sour. They stop it tasting too sweet from all the caramelized sugar." },
+            "bread": { mech: ["starch"], title: "Dry Toast", type: "STARCH", notes: "Toasting the bread until it is dry all the way through lets it soak up broth without collapsing into mush. Dried-out starch takes up liquid slowly, so the toast keeps some structure under the cheese." },
+            "cheese": { mech: ["heat", "maillard"], title: "Gruy\u00e8re under the Grill", type: "RADIATION \u00b7 BROWNING", notes: "Gruy\u00e8re melts smoothly and stretches without going oily, which is why it's the standard choice. The grill heats mostly by radiation from the element above, so it browns the top fast and leaves the soup underneath alone. The brown spots on the cheese are Maillard browning of the milk proteins." }
+        };
+
+        // Render Inspector Panel
+
+        // Links from each ingredient to the matching card on the Kitchen Mechanics page
+        const mechNames = {"maillard": "The Maillard Reaction", "caramelization": "Caramelization", "fats": "Fats & Smoke Points", "blooming": "Blooming Spices", "emulsification": "Emulsification", "proteins": "Protein Denaturation", "starch": "Starch Gelatinization", "salt": "Salt & Brining", "acids": "Acids", "heat": "Heat Transfer"};
+        function mechLinks(ids) {
+            if (!ids || !ids.length) return '';
+            return '<p class="mech-links">Science behind it: ' + ids.map(id =>
+                `<a href="../mechanics.html#${id}">${mechNames[id]} →</a>`).join(' ') + '</p>';
+        }
+
+        function inspectProcess(key) {
+            const data = processData[key];
+            const panel = document.getElementById('process-content');
+            if (data) {
+                // Flash the box quickly to show interaction
+                panel.style.opacity = 0;
+                setTimeout(() => {
+                    panel.innerHTML = `
+                        <h3 style="color: var(--heading-color); margin-top: 0; margin-bottom: 8px; font-size: 1.4rem;">${data.title}</h3>
+                        <span class="chem-type">${data.type}</span>
+                        <p class="chem-notes">${data.notes}</p>
+                        ${mechLinks(data.mech)}
+                    `;
+                    panel.style.opacity = 1;
+                    panel.style.transition = 'opacity 0.2s ease-in';
+                }, 50);
+            }
+        }
+    </script>
+</body>
+</html>

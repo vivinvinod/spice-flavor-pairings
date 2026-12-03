@@ -68,6 +68,9 @@
             gap: 20px;
         }
 
+        .sub-heading { color: var(--text-muted); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin: 25px 0 12px; }
+        .tags { margin-top: auto; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-color); color: var(--accent-secondary); }
         .recipe-card {
             background: var(--panel-bg);
             border: 1px solid var(--border-color);
@@ -166,19 +169,51 @@
         <!-- SEGMENT 2: SPECIFIC RECIPES (VISUAL PROTOCOLS) -->
         <h2 class="section-heading">Eyeball It Recipes</h2>
         
+        <h3 class="sub-heading">Indian</h3>
         <div class="recipe-grid">
-            <!-- Biryani Card -->
             <a href="recipes/biriyani.html" class="recipe-card">
                 <h3>Chicken Biryani</h3>
-                <p>Marinated bone-in chicken, par-cooked basmati and fried onions, layered and finished slowly in the oven. Includes a flavor network of the spices used.</p>
-
+                <p>Marinated bone-in chicken, par-cooked basmati and fried onions, layered and finished slowly in the oven.</p>
+                <div class="tags"><span class="tag">Flavor network</span><span class="tag">Blooming spices</span><span class="tag">Starch</span></div>
             </a>
+            <a href="recipes/daltadka.html" class="recipe-card">
+                <h3>Dal Tadka</h3>
+                <p>Yellow lentils cooked soft in a pressure cooker, finished with spices fried in ghee.</p>
+                <div class="tags"><span class="tag">Pressure cooker</span><span class="tag">Blooming spices</span><span class="tag">Flavor network</span></div>
+            </a>
+            <a href="recipes/chanamasala.html" class="recipe-card">
+                <h3>Chana Masala</h3>
+                <p>Chickpeas from dry, in a dark onion and tomato gravy. Why the tomato waits until the chickpeas are soft.</p>
+                <div class="tags"><span class="tag">Pressure cooker</span><span class="tag">Acids</span><span class="tag">Flavor network</span></div>
+            </a>
+            <a href="recipes/butterchicken.html" class="recipe-card">
+                <h3>Butter Chicken</h3>
+                <p>Yoghurt-marinated chicken charred under the grill, in a smooth tomato, butter and cream sauce.</p>
+                <div class="tags"><span class="tag">Maillard</span><span class="tag">Emulsion</span><span class="tag">Flavor network</span></div>
+            </a>
+        </div>
 
-            <!-- Crème Brûlée Card -->
+        <h3 class="sub-heading">French</h3>
+        <div class="recipe-grid">
             <a href="recipes/cremebrulee.html" class="recipe-card">
                 <h3>Crème Brûlée</h3>
-                <p>How to make a fairly good French dessert that serves 3.</p>
-                
+                <p>Baked vanilla custard with a torched sugar crust. Serves 3.</p>
+                <div class="tags"><span class="tag">Proteins</span><span class="tag">Caramelization</span></div>
+            </a>
+            <a href="recipes/onionsoup.html" class="recipe-card">
+                <h3>French Onion Soup</h3>
+                <p>A kilo of onions cooked down slowly, simmered in stock, topped with toast and Gruyère.</p>
+                <div class="tags"><span class="tag">Caramelization</span><span class="tag">Maillard</span></div>
+            </a>
+            <a href="recipes/coqauvin.html" class="recipe-card">
+                <h3>Coq au Vin</h3>
+                <p>Chicken legs browned hard and braised slowly in red wine with lardons and mushrooms.</p>
+                <div class="tags"><span class="tag">Salt</span><span class="tag">Collagen</span><span class="tag">Braising</span></div>
+            </a>
+            <a href="recipes/hollandaise.html" class="recipe-card">
+                <h3>Hollandaise</h3>
+                <p>Egg yolks and warm butter whisked into a thick sauce, and how to fix it when it splits.</p>
+                <div class="tags"><span class="tag">Emulsion</span><span class="tag">Proteins</span></div>
             </a>
         </div>
     </main>

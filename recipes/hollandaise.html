@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eyeball It: Hollandaise | The Kitchen Lab</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <style>
+        /* Theme Variables */
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; 
+            --heading-color: #ffffff; --text-muted: #8b949e; 
+            --accent-primary: #ff7b72; --accent-secondary: #58a6ff; 
+            --border-color: #30363d; --hover-bg: rgba(255, 123, 114, 0.1);
+            --box-highlight: rgba(88, 166, 255, 0.05);
+        }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; 
+            --heading-color: #1f2328; --text-muted: #57606a; 
+            --accent-primary: #cf222e; --accent-secondary: #0969da; 
+            --border-color: #d0d7de; --hover-bg: rgba(207, 34, 46, 0.05);
+            --box-highlight: rgba(9, 105, 218, 0.05);
+        }
+        :root {
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main); background: var(--bg-color); color: var(--text-main);
+            margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border-color); background: var(--panel-bg);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
+        .logo span { color: var(--accent-primary); }
+        .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+        .theme-switch { background: none; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; padding: 5px 10px; color: var(--text-main); }
+        [data-theme="dark"] .icon-moon { display: none; } [data-theme="light"] .icon-sun { display: none; }
+
+        /* Main Layout */
+        #content-area {
+            flex: 1; overflow-y: auto; padding: 20px 40px; box-sizing: border-box; 
+            display: flex; gap: 30px; align-items: flex-start;
+        }
+
+        /* Panels */
+        .main-panel { flex: 3; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-width: 0; overflow-x: auto; }
+        .side-panel { flex: 1; min-width: 320px; max-width: 450px; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        h2.title { color: var(--heading-color); margin-top: 0; margin-bottom: 20px; font-family: var(--font-mono); border-bottom: 1px dashed var(--border-color); padding-bottom: 10px; }
+        h3.panel-title { color: var(--accent-secondary); font-family: var(--font-mono); margin-top: 0; text-transform: uppercase; font-size: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px;}
+
+        /* Gantt Chart */
+        .recipe-grid { 
+            display: grid; 
+            grid-template-columns: 280px 180px 190px 150px 170px; 
+            grid-auto-rows: minmax(50px, auto); 
+            gap: 2px; 
+            background: var(--border-color); 
+            border: 2px solid var(--border-color); 
+            border-radius: 4px; 
+            min-width: 900px;
+        }
+        .recipe-grid > div { background: var(--panel-bg); padding: 12px; font-size: 0.85rem; display: flex; align-items: center; line-height: 1.4; }
+        .step-top { grid-column: 1 / -1; justify-content: center; font-weight: 600; text-align: center; color: var(--heading-color); background: rgba(88, 166, 255, 0.05) !important; }
+        .action { justify-content: center; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem !important; }
+        .clickable { cursor: pointer; border-left: 4px solid var(--accent-primary); transition: background 0.2s, padding-left 0.2s; font-weight: 500; }
+        .clickable:hover { background: var(--hover-bg) !important; padding-left: 16px; }
+
+        /* Mechanics Box */
+        .mechanics-box { background: var(--box-highlight); border: 1px solid var(--accent-secondary); border-radius: 6px; padding: 20px; }
+        .chem-type { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-primary); margin-bottom: 10px; display: inline-block; font-weight: bold; letter-spacing: 0.5px;}
+        .mech-links { margin: 14px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+        .mech-links a { color: var(--accent-secondary); text-decoration: none; font-weight: bold; margin-right: 12px; white-space: nowrap; }
+        .mech-links a:hover { text-decoration: underline; }
+        .recipe-intro { color: var(--text-muted); margin: -8px 0 18px; font-size: 0.95rem; line-height: 1.5; }
+        .chem-notes { color: var(--text-main); line-height: 1.6; font-size: 0.95rem; margin: 0;}
+
+        @media (max-width: 1100px) {
+            #content-area { flex-direction: column; }
+            .side-panel { max-width: 100%; width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="../index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="../formulas.html" class="nav-link">← Back to Formulas</a>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+        </div>
+    </header>
+
+    <div id="content-area">
+        
+        <!-- LEFT: MAIN RECIPE PANEL -->
+        <div class="main-panel">
+            <h2 class="title">Eyeball It: Hollandaise</h2>
+            <p class="recipe-intro">Egg yolks and warm butter whisked into a thick, smooth sauce. For eggs Benedict, asparagus or fish. Makes about 250ml.</p>
+            <div class="recipe-grid">
+                <div class="step-top" style="grid-row: 1;">Melt 150g butter and keep it warm (around 60°C). Set a heatproof bowl over a pan of barely simmering water. The bowl shouldn't touch the water.</div>
+
+                <div class="clickable" onclick="inspectProcess('yolks')" style="grid-row: 2; grid-column: 1;">3 egg yolks, 1 tbsp water, 1 tbsp lemon juice</div>
+                <div class="clickable" onclick="inspectProcess('butter')" style="grid-row: 3; grid-column: 1;">150g warm melted butter</div>
+                <div class="clickable" onclick="inspectProcess('season')" style="grid-row: 4; grid-column: 1;">Salt, a pinch of cayenne, more lemon to taste</div>
+                <div class="clickable" onclick="inspectProcess('hold')" style="grid-row: 5; grid-column: 1;">A warm bowl or a pre-warmed thermos</div>
+                <div class="clickable" onclick="inspectProcess('rescue')" style="grid-row: 6; grid-column: 1;">If it splits: 1 tbsp warm water or a fresh yolk, in a clean bowl</div>
+
+                <div class="action" style="grid-column: 2; grid-row: 2 / 3;">Whisk over the water until thick and pale and the whisk leaves trails (~60–65°C).<br>Lift the bowl off now and then if it gets too hot.</div>
+                <div class="action" style="grid-column: 3; grid-row: 2 / 4;">Off the heat: add the butter a few drops at a time at first, then in a thin stream, whisking constantly.</div>
+                <div class="action" style="grid-column: 4; grid-row: 2 / 5;">Season.<br>Thin with a little warm water if it's too thick to pour.</div>
+                <div class="action" style="grid-column: 5; grid-row: 2 / 6;">Use within an hour.<br>Keep it warm, not hot.</div>
+                <div class="action" style="grid-column: 3; grid-row: 6 / 7;">Whisk the split sauce slowly into the water or yolk, like starting again.</div>
+            </div>
+        </div>
+
+        <!-- RIGHT: PROCESS MECHANICS SIDEBAR -->
+        <div class="side-panel">
+            <h3 class="panel-title">Process Mechanics</h3>
+            <div class="mechanics-box" id="process-content">
+                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Click an ingredient in the chart to read what happens to it while it cooks.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Chemistry Database for the Crème Brûlée
+        const processData = {
+            "yolks": { mech: ["proteins", "emulsification"], title: "Cooking the Yolks", type: "PROTEIN \u00b7 EMULSIFIER", notes: "Egg yolk contains lecithin, which lets fat and water mix. Gently cooking the yolks to about 60\u201365\u00b0C partly sets their proteins. That makes them thicker and the sauce more stable. Past about 75\u00b0C they scramble, and once that happens there's no undoing it. That's why the bowl sits over the water and not on direct heat." },
+            "butter": { mech: ["emulsification", "fats"], title: "Adding the Butter", type: "EMULSION", notes: "Each drop of butter has to be broken up and coated by the yolk before the next one goes in. Add it too fast and the yolk can't keep up, and the sauce splits. Once the first third is in and the sauce is thick, you can pour faster. Whole melted butter has some water in it and gives a lighter sauce. Clarified butter gives a thicker one." },
+            "season": { mech: ["acids", "salt"], title: "Lemon & Salt", type: "ACID", notes: "Lemon cuts through all the butter and keeps the sauce from tasting heavy. Its acid also helps stop the yolk proteins setting too fast. Taste it on whatever you're serving it with. On its own it should taste a little too sharp and salty." },
+            "hold": { mech: ["proteins", "heat"], title: "Keeping It Warm", type: "TEMPERATURE WINDOW", notes: "Hollandaise only behaves in a narrow range. Below about 45\u00b0C the butter starts to set and the sauce goes stiff. Above about 70\u00b0C the yolks start to curdle. A thermos rinsed with hot water keeps it in that range for an hour." },
+            "rescue": { mech: ["emulsification"], title: "Fixing a Split Sauce", type: "RE-EMULSIFY", notes: "A split sauce is just the butter droplets merging back together. Start a new base with a spoonful of warm water or a fresh yolk, then whisk the split sauce into it slowly, the same way you added the butter the first time. If it split from overheating and has grainy bits of cooked egg, strain it first." }
+        };
+
+        // Render Inspector Panel
+
+        // Links from each ingredient to the matching card on the Kitchen Mechanics page
+        const mechNames = {"maillard": "The Maillard Reaction", "caramelization": "Caramelization", "fats": "Fats & Smoke Points", "blooming": "Blooming Spices", "emulsification": "Emulsification", "proteins": "Protein Denaturation", "starch": "Starch Gelatinization", "salt": "Salt & Brining", "acids": "Acids", "heat": "Heat Transfer"};
+        function mechLinks(ids) {
+            if (!ids || !ids.length) return '';
+            return '<p class="mech-links">Science behind it: ' + ids.map(id =>
+                `<a href="../mechanics.html#${id}">${mechNames[id]} →</a>`).join(' ') + '</p>';
+        }
+
+        function inspectProcess(key) {
+            const data = processData[key];
+            const panel = document.getElementById('process-content');
+            if (data) {
+                // Flash the box quickly to show interaction
+                panel.style.opacity = 0;
+                setTimeout(() => {
+                    panel.innerHTML = `
+                        <h3 style="color: var(--heading-color); margin-top: 0; margin-bottom: 8px; font-size: 1.4rem;">${data.title}</h3>
+                        <span class="chem-type">${data.type}</span>
+                        <p class="chem-notes">${data.notes}</p>
+                        ${mechLinks(data.mech)}
+                    `;
+                    panel.style.opacity = 1;
+                    panel.style.transition = 'opacity 0.2s ease-in';
+                }, 50);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eyeball It: Coq au Vin | The Kitchen Lab</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <style>
+        /* Theme Variables */
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; 
+            --heading-color: #ffffff; --text-muted: #8b949e; 
+            --accent-primary: #ff7b72; --accent-secondary: #58a6ff; 
+            --border-color: #30363d; --hover-bg: rgba(255, 123, 114, 0.1);
+            --box-highlight: rgba(88, 166, 255, 0.05);
+        }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; 
+            --heading-color: #1f2328; --text-muted: #57606a; 
+            --accent-primary: #cf222e; --accent-secondary: #0969da; 
+            --border-color: #d0d7de; --hover-bg: rgba(207, 34, 46, 0.05);
+            --box-highlight: rgba(9, 105, 218, 0.05);
+        }
+        :root {
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main); background: var(--bg-color); color: var(--text-main);
+            margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border-color); background: var(--panel-bg);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
+        .logo span { color: var(--accent-primary); }
+        .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+        .theme-switch { background: none; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; padding: 5px 10px; color: var(--text-main); }
+        [data-theme="dark"] .icon-moon { display: none; } [data-theme="light"] .icon-sun { display: none; }
+
+        /* Main Layout */
+        #content-area {
+            flex: 1; overflow-y: auto; padding: 20px 40px; box-sizing: border-box; 
+            display: flex; gap: 30px; align-items: flex-start;
+        }
+
+        /* Panels */
+        .main-panel { flex: 3; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-width: 0; overflow-x: auto; }
+        .side-panel { flex: 1; min-width: 320px; max-width: 450px; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        h2.title { color: var(--heading-color); margin-top: 0; margin-bottom: 20px; font-family: var(--font-mono); border-bottom: 1px dashed var(--border-color); padding-bottom: 10px; }
+        h3.panel-title { color: var(--accent-secondary); font-family: var(--font-mono); margin-top: 0; text-transform: uppercase; font-size: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px;}
+
+        /* Gantt Chart */
+        .recipe-grid { 
+            display: grid; 
+            grid-template-columns: 280px 130px 160px 150px 190px 170px; 
+            grid-auto-rows: minmax(50px, auto); 
+            gap: 2px; 
+            background: var(--border-color); 
+            border: 2px solid var(--border-color); 
+            border-radius: 4px; 
+            min-width: 900px;
+        }
+        .recipe-grid > div { background: var(--panel-bg); padding: 12px; font-size: 0.85rem; display: flex; align-items: center; line-height: 1.4; }
+        .step-top { grid-column: 1 / -1; justify-content: center; font-weight: 600; text-align: center; color: var(--heading-color); background: rgba(88, 166, 255, 0.05) !important; }
+        .action { justify-content: center; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem !important; }
+        .clickable { cursor: pointer; border-left: 4px solid var(--accent-primary); transition: background 0.2s, padding-left 0.2s; font-weight: 500; }
+        .clickable:hover { background: var(--hover-bg) !important; padding-left: 16px; }
+
+        /* Mechanics Box */
+        .mechanics-box { background: var(--box-highlight); border: 1px solid var(--accent-secondary); border-radius: 6px; padding: 20px; }
+        .chem-type { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-primary); margin-bottom: 10px; display: inline-block; font-weight: bold; letter-spacing: 0.5px;}
+        .mech-links { margin: 14px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+        .mech-links a { color: var(--accent-secondary); text-decoration: none; font-weight: bold; margin-right: 12px; white-space: nowrap; }
+        .mech-links a:hover { text-decoration: underline; }
+        .recipe-intro { color: var(--text-muted); margin: -8px 0 18px; font-size: 0.95rem; line-height: 1.5; }
+        .chem-notes { color: var(--text-main); line-height: 1.6; font-size: 0.95rem; margin: 0;}
+
+        @media (max-width: 1100px) {
+            #content-area { flex-direction: column; }
+            .side-panel { max-width: 100%; width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="../index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="../formulas.html" class="nav-link">← Back to Formulas</a>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-switch" title="Toggle Light/Dark Theme"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+        </div>
+    </header>
+
+    <div id="content-area">
+        
+        <!-- LEFT: MAIN RECIPE PANEL -->
+        <div class="main-panel">
+            <h2 class="title">Eyeball It: Coq au Vin</h2>
+            <p class="recipe-intro">Chicken legs browned hard, then braised slowly in red wine with lardons, mushrooms and small onions. Serves 4.</p>
+            <div class="recipe-grid">
+                <div class="step-top" style="grid-row: 1;">Optional: marinate the chicken overnight in the wine with the onion and carrot. Pat it very dry before browning.</div>
+
+                <div class="clickable" onclick="inspectProcess('chicken')" style="grid-row: 2; grid-column: 1;">1.5 kg chicken legs and thighs, salt (about 1% of the weight, ~15g), pepper</div>
+                <div class="clickable" onclick="inspectProcess('lardons')" style="grid-row: 3; grid-column: 1;">150g lardons or thick-cut bacon</div>
+                <div class="clickable" onclick="inspectProcess('aromatics')" style="grid-row: 4; grid-column: 1;">1 onion, 2 carrots, 3 garlic cloves, 1 tbsp flour, 1 tbsp tomato paste</div>
+                <div class="clickable" onclick="inspectProcess('wine')" style="grid-row: 5; grid-column: 1;">750ml dry red wine (Burgundy or pinot noir), 250ml chicken stock, thyme, 2 bay leaves</div>
+                <div class="clickable" onclick="inspectProcess('garnish')" style="grid-row: 6; grid-column: 1;">250g mushrooms, 12 small onions or shallots, 20g butter, parsley</div>
+
+                <div class="action" style="grid-column: 2; grid-row: 2 / 3;">Salt and rest at least 40 min, or overnight uncovered in the fridge.</div>
+                <div class="action" style="grid-column: 3; grid-row: 2 / 4;">Render the lardons in a heavy pot and lift out.<br>Brown the chicken in the fat in batches, skin side first.<br>Don't crowd.</div>
+                <div class="action" style="grid-column: 4; grid-row: 4 / 5;">Same pot: vegetables 5 min.<br>Stir in flour and tomato paste, 1 min.</div>
+                <div class="action" style="grid-column: 5; grid-row: 2 / 6;">Add the wine and scrape the bottom. Return the chicken.<br>Cover and braise in the oven at 160°C (or on a low simmer) about 1½ h, until the meat pulls off the bone.</div>
+                <div class="action" style="grid-column: 6; grid-row: 2 / 7;">Brown the mushrooms and onions separately in butter.<br>Reduce the sauce if thin.<br>Add them back with the lardons.<br>Parsley on top.</div>
+            </div>
+        </div>
+
+        <!-- RIGHT: PROCESS MECHANICS SIDEBAR -->
+        <div class="side-panel">
+            <h3 class="panel-title">Process Mechanics</h3>
+            <div class="mechanics-box" id="process-content">
+                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Click an ingredient in the chart to read what happens to it while it cooks.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Chemistry Database for the Crème Brûlée
+        const processData = {
+            "chicken": { mech: ["salt", "proteins"], title: "Salted Chicken Legs", type: "SALT \u00b7 COLLAGEN", notes: "Salting ahead gives the salt time to get into the meat and lets the surface dry, so it browns instead of steaming. Legs and thighs have plenty of collagen. Over a long braise above about 70\u00b0C it turns into gelatin, which makes the meat tender and gives the sauce its body. Breast would just dry out." },
+            "lardons": { mech: ["maillard", "fats"], title: "Lardons & Browning", type: "RENDERING \u00b7 MAILLARD", notes: "Starting the lardons in a moderately hot pot lets their fat melt out before they burn. That fat then browns the chicken. Brown in batches: too many pieces at once cool the pot down, the meat releases water and it boils instead of browning. The brown crust that builds up on the bottom is flavour for the sauce later." },
+            "aromatics": { mech: ["starch", "maillard"], title: "Vegetables, Flour & Tomato Paste", type: "THICKENER \u00b7 BROWNING", notes: "The spoon of flour is what thickens the sauce. Its starch swells and thickens once the wine comes close to a boil. Frying the tomato paste for a minute browns its sugars and takes away the raw, tinny taste." },
+            "wine": { mech: ["proteins", "acids", "heat"], title: "The Braise", type: "SLOW HEAT \u00b7 ACID", notes: "A lid and low heat keep everything just below boiling, which is the range where collagen slowly melts while the meat doesn't dry out. A good part of the alcohol cooks off during the braise, but not all of it. Use a wine you would drink. Its acidity and tannin end up concentrated in the sauce." },
+            "garnish": { mech: ["maillard", "salt"], title: "Mushrooms & Small Onions", type: "BROWNING", notes: "Cooked in the braise, mushrooms go soft and grey. Browned separately in a hot pan they keep some bite and add their own browned flavour. Mushrooms let out a lot of water first. Wait until it has cooked off and they start to brown, and only then salt them." }
+        };
+
+        // Render Inspector Panel
+
+        // Links from each ingredient to the matching card on the Kitchen Mechanics page
+        const mechNames = {"maillard": "The Maillard Reaction", "caramelization": "Caramelization", "fats": "Fats & Smoke Points", "blooming": "Blooming Spices", "emulsification": "Emulsification", "proteins": "Protein Denaturation", "starch": "Starch Gelatinization", "salt": "Salt & Brining", "acids": "Acids", "heat": "Heat Transfer"};
+        function mechLinks(ids) {
+            if (!ids || !ids.length) return '';
+            return '<p class="mech-links">Science behind it: ' + ids.map(id =>
+                `<a href="../mechanics.html#${id}">${mechNames[id]} →</a>`).join(' ') + '</p>';
+        }
+
+        function inspectProcess(key) {
+            const data = processData[key];
+            const panel = document.getElementById('process-content');
+            if (data) {
+                // Flash the box quickly to show interaction
+                panel.style.opacity = 0;
+                setTimeout(() => {
+                    panel.innerHTML = `
+                        <h3 style="color: var(--heading-color); margin-top: 0; margin-bottom: 8px; font-size: 1.4rem;">${data.title}</h3>
+                        <span class="chem-type">${data.type}</span>
+                        <p class="chem-notes">${data.notes}</p>
+                        ${mechLinks(data.mech)}
+                    `;
+                    panel.style.opacity = 1;
+                    panel.style.transition = 'opacity 0.2s ease-in';
+                }, 50);
+            }
+        }
+    </script>
+</body>
+</html>

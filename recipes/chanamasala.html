@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eyeball It: Chana Masala | The Kitchen Lab</title>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+    
+    <!-- Load D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <!-- Load shared spice database -->
+    <script src="../spice-data.js"></script>
+
+    <style>
+        /* Theme Variables */
+        :root[data-theme="dark"] {
+            --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9; 
+            --heading-color: #ffffff; --text-muted: #8b949e; 
+            --accent-primary: #ff7b72; --accent-secondary: #58a6ff; 
+            --border-color: #30363d; --hover-bg: rgba(255, 123, 114, 0.1);
+            --chord-stroke: rgba(255, 255, 255, 0.1);
+            --molecule-border: #ffffff; --box-highlight: rgba(88, 166, 255, 0.05);
+        }
+        :root[data-theme="light"] {
+            --bg-color: #f6f8fa; --panel-bg: #ffffff; --text-main: #24292f; 
+            --heading-color: #1f2328; --text-muted: #57606a; 
+            --accent-primary: #cf222e; --accent-secondary: #0969da; 
+            --border-color: #d0d7de; --hover-bg: rgba(207, 34, 46, 0.05);
+            --chord-stroke: rgba(0, 0, 0, 0.1);
+            --molecule-border: #24292f; --box-highlight: rgba(9, 105, 218, 0.05);
+        }
+        :root {
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main); background: var(--bg-color); color: var(--text-main);
+            margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border-color); background: var(--panel-bg);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--heading-color); text-decoration: none; }
+        .logo span { color: var(--accent-primary); }
+        .nav-link { font-family: var(--font-mono); color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+        .theme-switch { background: none; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; padding: 5px 10px; color: var(--text-main); }
+        [data-theme="dark"] .icon-moon { display: none; } [data-theme="light"] .icon-sun { display: none; }
+
+        /* Main Layout */
+        #content-area {
+            flex: 1; overflow-y: auto; padding: 20px 40px; box-sizing: border-box; 
+            display: flex; gap: 30px; align-items: flex-start;
+        }
+
+        /* Panels */
+        .main-panel { flex: 3; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-width: 0; }
+        .side-panel { flex: 1; min-width: 320px; max-width: 380px; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        h2.title { color: var(--heading-color); margin-top: 0; margin-bottom: 20px; font-family: var(--font-mono); border-bottom: 1px dashed var(--border-color); padding-bottom: 10px; }
+        h3.panel-title { color: var(--accent-secondary); font-family: var(--font-mono); margin-top: 0; text-transform: uppercase; font-size: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px;}
+
+        /* Gantt Chart */
+        .recipe-grid { display: grid; grid-template-columns: 280px 150px 120px 150px 150px 150px 130px; grid-auto-rows: minmax(50px, auto); gap: 2px; background: var(--border-color); border: 2px solid var(--border-color); border-radius: 4px; overflow-x: auto; margin-bottom: 30px;}
+        .recipe-grid > div { background: var(--panel-bg); padding: 12px; font-size: 0.85rem; display: flex; align-items: center; line-height: 1.4; }
+        .step-top { grid-column: 1 / -1; justify-content: center; font-weight: 600; text-align: center; color: var(--heading-color); background: rgba(88, 166, 255, 0.05) !important; }
+        .action { justify-content: center; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem !important; }
+        .clickable { cursor: pointer; border-left: 4px solid var(--accent-primary); transition: background 0.2s, padding-left 0.2s; font-weight: 500; }
+        .clickable:hover { background: var(--hover-bg) !important; padding-left: 16px; }
+
+        /* Mechanics Box */
+        .mechanics-box { background: var(--box-highlight); border: 1px solid var(--accent-secondary); border-radius: 6px; padding: 20px; }
+        .chem-type { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-primary); margin-bottom: 10px; display: inline-block; }
+        .mech-links { margin: 14px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+        .mech-links a { color: var(--accent-secondary); text-decoration: none; font-weight: bold; margin-right: 12px; white-space: nowrap; }
+        .mech-links a:hover { text-decoration: underline; }
+        .recipe-intro { color: var(--text-muted); margin: -8px 0 18px; font-size: 0.95rem; line-height: 1.5; }
+        .chem-notes { color: var(--text-main); line-height: 1.6; font-size: 0.95rem; margin: 0;}
+
+        /* Flavor Matrix (Small Sidebar Version) */
+        #chart-container { position: relative; width: 100%; aspect-ratio: 1 / 1; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; }
+        #chart-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        #chart-svg { z-index: 1; width: 100%; height: 100%; }
+        
+        .molecule-tag { display: inline-block; color: white; padding: 4px 8px; margin: 2px; border-radius: 4px; font-size: 0.8em; text-shadow: 1px 1px 2px rgba(0,0,0,0.6); font-weight: 600; box-sizing: border-box; }
+        .paired-spice-item { margin-bottom: 10px; padding: 10px; background: var(--bg-color); border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer; transition: all 0.2s; font-size: 0.9em; }
+        .paired-spice-item:hover { background: rgba(255, 123, 114, 0.05); border-color: var(--accent-primary); }
+        .paired-spice-name { font-weight: bold; margin-bottom: 5px; display: block; color: var(--heading-color); }
+        
+        path.chord { stroke: var(--chord-stroke); stroke-width: 0.5px; }
+        text.matrix-label { font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; fill: var(--text-main); }
+        .group-path { cursor: pointer; }
+
+        @media (max-width: 1100px) {
+            #content-area { flex-direction: column; }
+            .side-panel { max-width: 100%; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <a href="../index.html" class="logo"><span>⚗️</span> The Kitchen Lab</a>
+            <a href="../formulas.html" class="nav-link">← Back to Formulas</a>
+        </div>
+        <div class="header-right">
+            <button id="theme-toggle" class="theme-switch"><span class="icon-sun">☀️</span><span class="icon-moon">🌙</span></button>
+        </div>
+    </header>
+
+    <div id="content-area">
+        
+        <!-- LEFT: MAIN RECIPE PANEL -->
+        <div class="main-panel">
+            <h2 class="title">Eyeball It: Chana Masala</h2>
+            <p class="recipe-intro">Chickpeas from dry, cooked in a pressure cooker and simmered in a dark onion and tomato gravy. Serves 4.</p>
+            <div class="recipe-grid">
+                <div class="step-top" style="grid-row: 1;">Soak 200g dried chickpeas overnight (8–12 h) in plenty of water. They will roughly double in size.</div>
+
+                <div class="clickable" onclick="inspectProcess('chana')" style="grid-row: 2; grid-column: 1;">Soaked chickpeas, 1 black tea bag, 1 black cardamom, 1 tsp salt, water to cover by 3 cm</div>
+                <div class="clickable" onclick="inspectProcess('whole')" style="grid-row: 3; grid-column: 1;">3 tbsp oil, 1 tsp cumin seeds, 3 cloves, small piece of cinnamon</div>
+                <div class="clickable" onclick="inspectProcess('onions')" style="grid-row: 4; grid-column: 1;">2 onions, finely chopped, 1 tbsp ginger-garlic paste, 1 green chilli</div>
+                <div class="clickable" onclick="inspectProcess('powders')" style="grid-row: 5; grid-column: 1;">2 tomatoes, puréed, 1½ tsp coriander powder, ½ tsp turmeric, 1 tsp chilli powder, ½ tsp black pepper</div>
+                <div class="clickable" onclick="inspectProcess('finish')" style="grid-row: 6; grid-column: 1;">1 tsp garam masala, 1 tsp amchur (or juice of ½ lemon), fresh coriander</div>
+
+                <div class="action" style="grid-column: 2; grid-row: 2 / 3;">Pressure cook.<br>1 whistle on high, then 15–20 min on low, or 35 min high in an electric cooker.<br>Natural release.<br>A chickpea should squash easily.</div>
+                <div class="action" style="grid-column: 3; grid-row: 3 / 4;">Bloom in hot oil until the cumin darkens a shade, ~40 s.</div>
+                <div class="action" style="grid-column: 4; grid-row: 4 / 5;">Fry the onions to deep brown, 12–15 min.<br>Add ginger-garlic and chilli, 1 min.</div>
+                <div class="action" style="grid-column: 5; grid-row: 5 / 6;">Powders in with a splash of water, 30 s.<br>Add tomato and cook until the oil separates.</div>
+                <div class="action" style="grid-column: 6; grid-row: 2 / 6;">Add chickpeas and some of their cooking water.<br>Mash a few against the side of the pot.<br>Simmer 15–20 min.</div>
+                <div class="action" style="grid-column: 7; grid-row: 2 / 7;">Finish with garam masala, amchur and coriander.<br>Rest 10 min before serving.</div>
+            </div>
+
+            <h3 class="panel-title">Process Mechanics</h3>
+            <div class="mechanics-box" id="process-content">
+                <p class="chem-notes" style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono);">Click an ingredient in the chart to read what happens to it while it cooks.</p>
+            </div>
+        </div>
+
+        <!-- RIGHT: COMPACT SIDEBAR -->
+        <div class="side-panel">
+            <h3 class="panel-title">Flavor Network</h3>
+            <div id="chart-container">
+                <div id="chart-background"></div>
+                <!-- SVG injected by D3 -->
+            </div>
+
+            <h3 class="panel-title">Molecule Inspector</h3>
+            <div id="dynamic-content">
+                <p style="color: var(--text-muted); font-style: italic; font-family: var(--font-mono); font-size: 0.9em; margin: 0;">Click a spice in the network to see its main aroma compounds and what it pairs with here.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // --- SECTION 1: GANTT CHART MECHANICS ---
+        const processData = {
+            "chana": { mech: ["heat", "acids"], title: "Soaked Chickpeas", type: "PRESSURE \u00b7 PECTIN", notes: "Soaking lets water into the bean so it cooks evenly. What keeps a chickpea hard is pectin in its cell walls. Heat breaks that down, alkaline water breaks it down faster (a pinch of baking soda helps with old chickpeas), and acid slows it down. That's why the tomatoes only meet the chickpeas once they are fully soft. The tea bag is only there for colour: its tannins turn the chickpeas darker, the way they look at street stalls." },
+            "whole": { mech: ["blooming"], title: "Whole Spices in Oil", type: "FAT \u00b7 SPICE EXTRACTION", notes: "Whole cumin, cloves and cinnamon give up their aroma slowly, so they go in first while the oil is clean and hot. The fat picks up their flavour and carries it into the onions and everything after. Pull the pan off the heat for a moment if the cumin goes from brown to black." },
+            "onions": { mech: ["caramelization", "maillard"], title: "Dark Onions", type: "CARAMELIZATION \u00b7 MAILLARD", notes: "The colour and sweetness of the gravy come mostly from taking the onions further than feels comfortable: well past golden to a deep brown. Their sugars caramelize and react with the small amount of protein in them. If they start catching before they are evenly brown, add a spoonful of water, scrape, and keep going." },
+            "powders": { mech: ["blooming", "acids"], title: "Spice Powders & Tomato", type: "FAT \u00b7 ACID", notes: "Ground spices have a lot of surface and burn in seconds in hot oil. A splash of water keeps the pan below 100\u00b0C long enough for them to cook without scorching. Then the tomato goes in and cooks down until the oil comes out at the edges. At that point the masala is frying again and the raw taste of the powders is gone." },
+            "finish": { mech: ["acids", "blooming"], title: "Garam Masala & Amchur", type: "LATE AROMATICS \u00b7 ACID", notes: "Garam masala goes in at the end because its lighter aroma compounds would evaporate in a long simmer. Amchur is dried green mango powder: sour, a bit fruity, and it keeps the dish tasting bright. Mashing some of the chickpeas earlier releases starch that thickens the gravy without any cream or flour." }
+        };
+
+
+        // Links from each ingredient to the matching card on the Kitchen Mechanics page
+        const mechNames = {"maillard": "The Maillard Reaction", "caramelization": "Caramelization", "fats": "Fats & Smoke Points", "blooming": "Blooming Spices", "emulsification": "Emulsification", "proteins": "Protein Denaturation", "starch": "Starch Gelatinization", "salt": "Salt & Brining", "acids": "Acids", "heat": "Heat Transfer"};
+        function mechLinks(ids) {
+            if (!ids || !ids.length) return '';
+            return '<p class="mech-links">Science behind it: ' + ids.map(id =>
+                `<a href="../mechanics.html#${id}">${mechNames[id]} →</a>`).join(' ') + '</p>';
+        }
+
+        function inspectProcess(key) {
+            const data = processData[key];
+            const panel = document.getElementById('process-content');
+            if (data) {
+                panel.innerHTML = `
+                    <h3 style="color: var(--heading-color); margin-top: 0; margin-bottom: 5px;">${data.title}</h3>
+                    <span class="chem-type">${data.type}</span>
+                    <p class="chem-notes">${data.notes}</p>
+                        ${mechLinks(data.mech)}
+                `;
+            }
+        }
+
+        // --- SECTION 2: THE D3 FLAVOR NETWORK (COMPACT) ---
+        const recipeSpiceNames = ["Cumin", "Coriander", "Turmeric", "Ginger", "Garlic", "Cinnamon", "Clove", "Black Cardamom", "Pepper"];
+
+        const localSpiceData = spiceData.filter(s => recipeSpiceNames.includes(s.name));
+        const names = localSpiceData.map(d => d.name);
+        const matrix = Array(names.length).fill(0).map(() => Array(names.length).fill(0));
+
+        let activeSelection = []; 
+        let hoveredName = null;
+
+        function getLinked(sName) {
+            const sp = localSpiceData.find(s => s.name === sName);
+            if (!sp) return [];
+            let linked = new Set();
+            sp.pairs.forEach(p => { if (names.includes(p)) linked.add(p); });
+            localSpiceData.forEach(s => { if (s.pairs.includes(sName)) linked.add(s.name); });
+            return Array.from(linked);
+        }
+
+        let allMolecules = new Set();
+        spiceData.forEach(spice => spice.molecules.forEach(mol => allMolecules.add(mol)));
+        const moleculeColors = d3.scaleOrdinal(d3.schemeTableau10).domain(Array.from(allMolecules));
+
+        const globalSpiceNames = spiceData.map(d => d.name);
+        const viridisColors = globalSpiceNames.map((_, i) => d3.interpolateViridis(i / (globalSpiceNames.length - 1)));
+        const spiceColors = d3.scaleOrdinal(viridisColors).domain(globalSpiceNames);
+
+        localSpiceData.forEach((spice, i) => {
+            spice.pairs.forEach(pairName => {
+                const j = names.indexOf(pairName);
+                if (j !== -1) { matrix[i][j] = 1; matrix[j][i] = 1; }
+            });
+        });
+
+        // Smaller dimensions for the compact sidebar
+        const width = 400;
+        const height = 400;
+        const innerRadius = Math.min(width, height) * 0.5 - 65; 
+        const outerRadius = innerRadius + 12;
+
+        const chord = d3.chord().padAngle(12 / innerRadius).sortSubgroups(d3.descending).sortChords(d3.descending);
+        const arc = d3.arc().innerRadius(innerRadius).outerRadius(outerRadius);
+        const ribbon = d3.ribbon().radius(innerRadius);
+
+        const svg = d3.select("#chart-container")
+            .append("svg")
+            .attr("id", "chart-svg")
+            .attr("viewBox", `0 0 ${width} ${height}`)
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .append("g")
+            .attr("transform", `translate(${width / 2},${height / 2})`);
+
+        const chords = chord(matrix);
+
+        d3.select("#chart-background").on("click", () => {
+            activeSelection = [];
+            updateView();
+        });
+
+        const group = svg.append("g").selectAll("g").data(chords.groups).join("g");
+
+        group.append("path")
+            .attr("class", "group-path")
+            .attr("fill", d => spiceColors(names[d.index]))
+            .attr("stroke", d => d3.rgb(spiceColors(names[d.index])).darker())
+            .attr("d", arc)
+            .on("mouseover", handleMouseOver)
+            .on("mouseout", handleMouseOut)
+            .on("click", handleClick);
+
+        group.append("text")
+            .attr("class", "matrix-label")
+            .each(d => { d.angle = (d.startAngle + d.endAngle) / 2; })
+            .attr("dy", ".35em")
+            .attr("transform", d => `
+                rotate(${(d.angle * 180 / Math.PI - 90)})
+                translate(${outerRadius + 8})
+                ${d.angle > Math.PI ? "rotate(180)" : ""}
+            `)
+            .attr("text-anchor", d => d.angle > Math.PI ? "end" : null)
+            .text(d => names[d.index])
+            .on("mouseover", handleMouseOver)
+            .on("mouseout", handleMouseOut)
+            .on("click", handleClick);
+
+        svg.append("g").selectAll("path").data(chords).join("path")
+            .attr("class", "chord")
+            .attr("fill", d => spiceColors(names[d.target.index]))
+            .attr("d", ribbon);
+
+        updateView();
+
+        function handleMouseOver(event, d) { hoveredName = names[d.index]; updateView(); }
+        function handleMouseOut(event, d) { hoveredName = null; updateView(); }
+
+        function handleClick(event, d) {
+            event.stopPropagation();
+            const clickedName = names[d.index];
+            if (activeSelection.length === 0) { activeSelection = [clickedName]; } 
+            else if (activeSelection.length === 1) {
+                if (activeSelection[0] === clickedName) { activeSelection = []; } 
+                else {
+                    const linked = getLinked(activeSelection[0]);
+                    if (linked.includes(clickedName)) { activeSelection.push(clickedName); } 
+                    else { activeSelection = [clickedName]; }
+                }
+            } else if (activeSelection.length === 2) {
+                if (activeSelection.includes(clickedName)) { activeSelection = activeSelection.filter(n => n !== clickedName); } 
+                else { activeSelection = [clickedName]; }
+            }
+            updateView();
+        }
+
+        function updateView() {
+            let commonPairs = [];
+            if (activeSelection.length === 2) {
+                const linked1 = getLinked(activeSelection[0]);
+                const linked2 = getLinked(activeSelection[1]);
+                commonPairs = linked1.filter(n => linked2.includes(n) && n !== activeSelection[0] && n !== activeSelection[1]);
+            }
+
+            svg.selectAll("path.chord").transition().duration(250).style("fill-opacity", d => {
+                const sName = names[d.source.index]; const tName = names[d.target.index];
+                if (activeSelection.length === 2) {
+                    const s1 = activeSelection[0]; const s2 = activeSelection[1];
+                    if ((sName === s1 && tName === s2) || (sName === s2 && tName === s1)) return 0.85;
+                    if (commonPairs.includes(sName) && (tName === s1 || tName === s2)) return 0.4;
+                    if (commonPairs.includes(tName) && (sName === s1 || sName === s2)) return 0.4;
+                    return 0.03; 
+                } else if (activeSelection.length === 1) {
+                    const sel = activeSelection[0];
+                    if (hoveredName && hoveredName !== sel) {
+                        if ((sName === sel && tName === hoveredName) || (tName === sel && sName === hoveredName)) return 0.85;
+                        if (sName === sel || tName === sel) return 0.15; return 0.03;
+                    }
+                    if (sName === sel || tName === sel) return 0.75; return 0.03;
+                } else {
+                    if (hoveredName) {
+                        if (sName === hoveredName || tName === hoveredName) return 0.75; return 0.05;
+                    } return 0.67; 
+                }
+            });
+
+            svg.selectAll(".group-path, text.matrix-label").transition().duration(250).style("opacity", d => {
+                const n = names[d.index];
+                if (activeSelection.length === 2) { return (activeSelection.includes(n) || commonPairs.includes(n)) ? 1 : 0.15; } 
+                else if (activeSelection.length === 1) {
+                    const linked = getLinked(activeSelection[0]);
+                    return (n === activeSelection[0] || linked.includes(n)) ? 1 : 0.15;
+                } else if (hoveredName) {
+                    const linked = getLinked(hoveredName);
+                    return (n === hoveredName || linked.includes(n)) ? 1 : 0.15;
+                } return 1;
+            });
+
+            updateSidePanel(commonPairs);
+        }
+
+        function updateSidePanel(commonPairs = []) {
+            const panel = d3.select("#dynamic-content");
+            let displayNames = activeSelection.length > 0 ? activeSelection : (hoveredName ? [hoveredName] : []);
+
+            if (displayNames.length === 0) {
+                panel.html("<p style='color: var(--text-muted); font-style: italic; font-family: var(--font-mono); font-size: 0.9em; margin:0;'>Click a spice in the network to see its main aroma compounds and what it pairs with here.</p>");
+                return;
+            }
+
+            if (displayNames.length === 1) {
+                const spiceName = displayNames[0];
+                const spiceInfo = localSpiceData.find(s => s.name === spiceName);
+                
+                let html = `<h3 style="color:var(--heading-color); margin-top:0; font-size:1.1rem;">${spiceName}</h3>`;
+                html += `<div style="margin-bottom: 15px;">`;
+                spiceInfo.molecules.forEach(mol => {
+                    html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; border: 2px solid transparent;">${mol}</span>`;
+                });
+                
+                html += `</div><h4 style="margin-bottom:8px; color:var(--text-main); font-size:0.9rem;">Pairs in this Recipe:</h4><div>`;
+                const linked = getLinked(spiceName);
+                if (linked.length === 0) html += `<i style="color:var(--text-muted); font-size:0.85rem;">No paired spices in this specific recipe.</i>`;
+
+                linked.forEach(pairName => {
+                    const pairData = localSpiceData.find(s => s.name === pairName);
+                    if (pairData) {
+                        html += `<div class="paired-spice-item" onclick="handleClick(new Event('click'), {index: ${names.indexOf(pairName)}})">
+                                    <span class="paired-spice-name">${pairName}</span>`;
+                        pairData.molecules.forEach(mol => {
+                            const isShared = spiceInfo.molecules.includes(mol);
+                            const borderStyle = isShared ? "border: 2px solid var(--molecule-border);" : "border: 2px solid transparent;";
+                            html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
+                        });
+                        html += `</div>`;
+                    }
+                });
+                html += `</div>`;
+                panel.html(html);
+            }
+
+            if (displayNames.length === 2) {
+                const s1 = localSpiceData.find(s => s.name === displayNames[0]);
+                const s2 = localSpiceData.find(s => s.name === displayNames[1]);
+                const sharedMols = s1.molecules.filter(m => s2.molecules.includes(m));
+                
+                let html = `<h3 style="color:var(--heading-color); margin-top:0; font-size:1.1rem;">${s1.name} & ${s2.name}</h3>`;
+                
+                html += `<h4 style="margin-bottom:5px; margin-top:10px; color:var(--accent-primary); font-size:0.9rem;">Shared Molecules</h4>`;
+                if (sharedMols.length > 0) {
+                    html += `<div style="margin-bottom:15px;">`
+                    sharedMols.forEach(mol => { html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; border: 2px solid var(--molecule-border);">${mol}</span>`; });
+                    html += `</div>`
+                } else {
+                    html += `<i style="color:var(--text-muted); font-size: 0.85em; display:block; margin-bottom:15px;">None documented.</i>`;
+                }
+
+                html += `<h4 style="margin-bottom:5px; color:var(--text-main); font-size:0.9rem;">${s1.name}:</h4><div style="margin-bottom:10px;">`;
+                s1.molecules.forEach(mol => {
+                    const borderStyle = sharedMols.includes(mol) ? "border: 2px solid var(--molecule-border);" : "border: 2px solid transparent;";
+                    html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
+                });
+                html += `</div>`;
+
+                html += `<h4 style="margin-bottom:5px; color:var(--text-main); font-size:0.9rem;">${s2.name}:</h4><div style="margin-bottom:10px;">`;
+                s2.molecules.forEach(mol => {
+                    const borderStyle = sharedMols.includes(mol) ? "border: 2px solid var(--molecule-border);" : "border: 2px solid transparent;";
+                    html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
+                });
+                html += `</div>`;
+
+                if (commonPairs.length > 0) {
+                    html += `<hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 15px 0;">`;
+                    html += `<h4 style="margin-bottom:10px; color:var(--text-main); font-size:0.9rem;">Pairs with both:</h4><div>`;
+                    commonPairs.forEach(cpName => {
+                        const cpData = localSpiceData.find(s => s.name === cpName);
+                        if (cpData) {
+                            html += `<div class="paired-spice-item" onclick="handleClick(new Event('click'), {index: ${names.indexOf(cpName)}})">
+                                        <span class="paired-spice-name">${cpName}</span>`;
+                            cpData.molecules.forEach(mol => {
+                                const isShared = s1.molecules.includes(mol) || s2.molecules.includes(mol);
+                                const borderStyle = isShared ? "border: 2px solid var(--molecule-border);" : "border: 2px solid transparent;";
+                                html += `<span class="molecule-tag" style="background-color: ${moleculeColors(mol)}; ${borderStyle}">${mol}</span>`;
+                            });
+                            html += `</div>`;
+                        }
+                    });
+                    html += `</div>`;
+                }
+                panel.html(html);
+            }
+        }
+    </script>
+</body>
+</html>
